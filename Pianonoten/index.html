@@ -272,6 +272,7 @@ details.mi>:not(summary){will-change:height}
 .calrow button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mrow.calrow button.danger{background:transparent;color:var(--bad,#ff6a6a);border-color:var(--bad,#ff6a6a)}
 .calrow button:disabled{opacity:.5}
+.mrow.calrow{gap:8px}.mrow.calrow button{flex:1 1 auto;min-width:0;padding:0 10px;font-size:14px}
 html,body,*{touch-action:pan-x pan-y}
 input[type=range]{touch-action:none}
 html,body{-webkit-text-size-adjust:100%}
@@ -336,7 +337,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 110</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 111</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -461,9 +462,6 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <div class="row" style="margin-top:10px">
       <div class="sl"><label for="sens">Gevoeligheid</label><input id="sens" type="range" min="4" max="30" value="12"><b id="sensV">12%</b></div>
     </div>
-    <label class="tg" style="margin-top:8px"><input type="checkbox" id="monoCb" checked><span>Enkele noten (minder valse toetsen)</span></label>
-    <label class="sl" for="engSel" style="margin-top:8px"><span>Toonherkenning</span><select id="engSel"><option value="spec">Standaard (spectrum)</option><option value="yin">YIN (één noot, nauwkeuriger)</option></select></label>
-    <p class="note" style="margin:4px 0 0">YIN is gemaakt voor losse noten, één tegelijk. Voor akkoorden kies je Standaard.</p>
   </details>
   </div>
   <details id="colBox" class="mi"><summary>Kleuren</summary>
@@ -509,7 +507,11 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <select id="inSel" hidden aria-hidden="true" tabindex="-1"><option value="auto">Automatisch</option><option value="mic">Microfoon (luistert naar je piano)</option><option value="midi">Digitale piano (MIDI)</option><option value="screen">Toetsen op het scherm</option></select>
     <div class="prow2"><button id="midi" type="button">Digitale piano koppelen</button><button id="micTest" type="button">Test microfoon <em class="exp">Experimenteel</em></button><button id="calBtn" type="button">Kalibreren</button></div>
   </div>
-  <div class="psec"><label class="sl" for="micSens"><span>Gevoeligheid microfoon</span><input id="micSens" type="range" min="1" max="10" step="1" value="7"><b id="micSensV">7</b></label></div>
+  <div class="psec"><label class="sl" for="micSens"><span>Gevoeligheid microfoon</span><input id="micSens" type="range" min="1" max="10" step="1" value="7"><b id="micSensV">7</b></label>
+    <label class="tg" style="margin-top:10px"><input type="checkbox" id="monoCb" checked><span>Enkele noten (minder valse toetsen)</span></label>
+    <div style="margin-top:12px"><label for="engSel" style="display:block;font-size:13px;opacity:.7;margin-bottom:6px">Toonherkenning</label><select id="engSel" style="width:100%;max-width:100%"><option value="spec">Standaard (spectrum)</option><option value="yin">YIN (één noot, nauwkeuriger)</option></select></div>
+    <p class="note" style="margin:4px 0 0">YIN is gemaakt voor losse noten, één tegelijk. Voor akkoorden kies je Standaard.</p>
+</div>
   <p class="note" style="margin-top:8px"><span id="inTag">Invoer: automatisch</span></p>
   <div class="meter" id="meter" hidden><i id="lvlI"></i></div>
   <div id="pstatus" role="status" aria-live="polite"></div>
@@ -2479,6 +2481,7 @@ syncChips();
   const cb=$('keepAwake');let lock=null;
   cb.checked=true;
   async function acquire(){
+    if(lock&&lock.released)lock=null;
     if(!cb.checked||document.hidden||lock||!navigator.wakeLock)return;
     if(released)return;
     try{const l=await navigator.wakeLock.request('screen');if(released){try{l.release();}catch(_){}return;}lock=l;l.addEventListener('release',()=>{if(lock===l){lock=null;if(!released&&!document.hidden)setTimeout(acquire,300);}});}catch(e){}
@@ -2488,7 +2491,7 @@ syncChips();
   const W=$('idleW'),WS=$('idleS');let idle=performance.now(),released=false;
   function act(){idle=performance.now();if(!W.hidden)W.hidden=true;if(released){released=false;acquire();}}
   window.__act=act;window.__idleMs=(ms)=>{idle=performance.now()-ms;};
-  ['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}));
+  ['pointerdown','pointerup','pointermove','keydown','touchstart','touchmove','touchend','click','wheel','scroll'].forEach(ev=>addEventListener(ev,()=>{act();if(!lock)acquire();},{passive:true,capture:true}));
   setInterval(()=>{
     if(!cb.checked||released||document.hidden)return;
     const d=performance.now()-idle;
