@@ -333,7 +333,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 103</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 104</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1126,9 +1126,9 @@ function draw(){
       if(!r.ok&&r.expected!=null&&r.expected!==r.p){g.font='600 11px Inter, sans-serif';g.textBaseline='bottom';g.fillStyle=C.bad;const ek=gm.X(r.expected);g.fillText('moest '+nm(r.expected),Math.min(W-70,ek.x),y-9);}
     }
   }
-  // smalle lichtstraal omhoog uit elke noot die nu klinkt
-  if(beamOn&&active.size){const N=26,sh=rollH/N;for(const [p,cl] of active){const k=gm.X(p),cx=k.x+k.w/2;g.fillStyle=cl||C.accent;
-    for(let i=0;i<N;i++){const a=Math.pow(1-i/N,1.6),y0=rollH-(i+1)*sh;g.globalAlpha=0.16*a;g.fillRect(cx-3.5,y0,7,sh+0.6);g.globalAlpha=0.9*a;g.fillRect(cx-1,y0,2,sh+0.6);}}g.globalAlpha=1;}
+  // lichtgloed omhoog uit elke noot die nu klinkt, even breed als de noot
+  if(beamOn&&active.size){const N=34,sh=rollH/N;for(const [p,cl] of active){const k=gm.X(p),cx=k.x+k.w/2,w=Math.max(6,k.w-2);g.fillStyle=cl||C.accent;
+    for(let i=0;i<N;i++){const a=Math.pow(1-i/N,1.5),y0=rollH-(i+1)*sh,h=sh+0.6;g.globalAlpha=0.10*a;g.fillRect(cx-w*0.85,y0,w*1.7,h);g.globalAlpha=0.20*a;g.fillRect(cx-w/2,y0,w,h);g.globalAlpha=0.30*a;g.fillRect(cx-w*0.22,y0,w*0.44,h);}}g.globalAlpha=1;}
   // beginlijn
   g.fillStyle=C.accent;g.fillRect(0,rollH-2,W,2);
   // toetsen (met diepte)
