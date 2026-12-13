@@ -333,7 +333,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 100</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 101</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -374,6 +374,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </div>
 
 <div class="modal" id="songPop" hidden><div class="mbox sbox" role="dialog" aria-label="Nummers"><div class="sh"><b>Nummers</b><span class="cnt" id="songCnt"></span><button class="ic" id="songPopX" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><input id="songFind" class="tin" type="search" placeholder="Zoek een nummer…" autocomplete="off" hidden><ul id="songList" class="songlist"></ul><div class="sf"><button type="button" id="songUp" class="primary">＋ Nummer uploaden (MIDI)</button></div></div></div>
+<div class="modal" id="instPop" hidden><div class="mbox" role="dialog" aria-label="Zet op beginscherm"><div class="sh"><b>Zet Vivace op je beginscherm</b></div><div id="instBody" style="margin:12px 0 4px;line-height:1.5;font-size:15px"></div><div class="sf"><button class="primary" id="instOk" type="button" style="width:100%">Begrepen</button></div></div></div>
 <div class="modal" id="calBox" hidden><div class="mbox calbox" role="dialog" aria-label="Kalibreren">
   <div class="calh"><b>Kalibreren</b><span class="cnt" id="calCnt"></span><button class="ic" id="calX" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p class="calp">Kies een toets, tik op Kalibreer en speel dan binnen 3 seconden die noot op je piano. Speel elke noot ongeveer even luid en laat hem even klinken.</p>
@@ -477,7 +478,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
     <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
   </details>
-  <div class="infobar"><button type="button" id="helpBtn">Help</button><br><button type="button" id="updBtn">Zoek naar updates</button><br><button type="button" id="infoBtn">Info</button></div>
+  <div class="infobar"><button type="button" id="instBtn">Zet op beginscherm</button><br><button type="button" id="helpBtn">Help</button><br><button type="button" id="updBtn">Zoek naar updates</button><br><button type="button" id="infoBtn">Info</button></div>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -963,7 +964,7 @@ function setRange(notes){
   range={lo,hi};
 }
 function setNotes(notes,tag,opt){
-  opt=opt||{};
+  opt=opt||{};handMode.L='on';handMode.R='on';try{syncChips();}catch(e){}
   song.notes=notes.sort((a,b)=>a.t0-b.t0||a.p-b.p);song.open=[];
   song.hasBeats=!!opt.beats;if(opt.bpm)song.bpm=opt.bpm;
   setSig(opt.sig||{num:4,den:4});syncSpeedUI();
@@ -1657,11 +1658,12 @@ async function startFollow(){
   if(!song.notes.length){pstatus('Laad eerst een stuk of kies het voorbeeld.',true);return;}
   for(const n of song.notes)delete n._ok;
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;let start=lp?lp.a:view.head;
-  let groups=fwGroups(start,lp);if(!lp&&!groups.length){start=0;groups=fwGroups(0,null);}
+  let groups=fwGroups(start,lp),i0=0;if(!lp&&!groups.length){start=0;groups=fwGroups(0,null);}
+  if(!lp&&groups.length){const all=fwGroups(0,null),k=all.findIndex(g=>g.t>=start-0.01);if(k>=0){groups=all;i0=k;}}
   if(!groups.length){pstatus('Geen noten om te spelen. Staan beide handen op Dempen of Verbergen?',true);return;}
   const input=resolveInput();
   if(input==='midi'&&!(midiIn.length||window.__pnForceMidi)){pstatus('Er is geen digitale piano gekoppeld. Kies Microfoon of Toetsen op het scherm.',true);return;}
-  const F={groups,i:0,rem:new Set(groups[0].ps),input,mic:null,lp,start,last:{p:-99,t:0},round:1,raf:0};
+  const F={groups,i:i0,rem:new Set(groups[i0].ps),input,mic:null,lp,start,last:{p:-99,t:0},round:1,raf:0};
   if(input!=='screen')try{await withTimeout(unlock(),3000);}catch(e){}
   try{if(input==='mic'){pstatus('Microfoon openen…');F.mic=await openMic({onOn:p=>fwHit(p),onSamples:win=>fwListen(win),onFrame:(t,seg,mx)=>{markHeard(seg);$('lvlI').style.width=micLvlPct+'%';}});$('meter').hidden=false;}}catch(e){micError(e);return;}
   fw=F;mode='follow';midiHandler=input==='midi'?(p)=>fwHit(p):null;
@@ -2185,7 +2187,7 @@ renderPresets();applyTheme();
 (function(){const b=$('resetApp');let armed=0,t=0;
   b.addEventListener('click',()=>{
     if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
-    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','mono','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','mono','insthint','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
     try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
     location.reload();});})();
 /* rondleiding */
@@ -2289,6 +2291,32 @@ renderPresets();applyTheme();
     else{const start=d.offsetHeight,end=sm.offsetHeight+28;anim=d.animate({height:[start+'px',end+'px']},{duration:380,easing:'cubic-bezier(.22,1,.3,1)'});
       anim.onfinish=()=>{anim=null;d.open=false;d.style.overflow='';};anim.oncancel=()=>{anim=null;d.style.overflow='';};}
   });}
+})();
+/* installatiehint */
+(function(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+  const sa=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+  const btn=$('instBtn'),pop=$('instPop'),body=$('instBody');let dp=null;
+  if(window.claude||sa()||(!ios&&!android&&!location.protocol.startsWith('http'))){btn.hidden=true;btn.nextElementSibling&&(btn.nextElementSibling.hidden=true);return;}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;});
+  const chrome=/CriOS|Chrome/.test(ua)&&!/EdgiOS|OPR/.test(ua),ff=/FxiOS|Firefox/.test(ua);
+  const step=(n,t)=>'<div style="display:flex;gap:10px;margin:8px 0"><b style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">'+n+'</b><span>'+t+'</span></div>';
+  function fill(){
+    let h='';
+    if(ios){
+      const where=chrome?'Tik rechtsboven in de adresbalk op het <b>Delen</b>-icoon (vierkant met pijl omhoog).':ff?'Tik op het menu <b>⋯</b> en kies <b>Delen</b>.':'Tik onderaan (of bovenaan op iPad) op het <b>Delen</b>-icoon (vierkant met pijl omhoog).';
+      h=step(1,where)+step(2,'Scroll in het menu en kies <b>Zet op beginscherm</b>.')+step(3,'Tik op <b>Voeg toe</b>. Open Vivace daarna via het icoon op je beginscherm: dan staat hij op volledig scherm.');
+    }else if(android){
+      h=(dp?'<div style="margin-bottom:8px">Tik hieronder op <b>Installeren</b>.</div><button class="primary" id="instGo" type="button" style="width:100%;margin:4px 0 10px">Installeren</button>':'')+step(1,'Tik rechtsboven op het menu <b>⋮</b> van Chrome.')+step(2,'Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.')+step(3,'Bevestig met <b>Installeren</b> of <b>Toevoegen</b>. Open Vivace daarna via het icoon: dan staat hij op volledig scherm.');
+    }else h=step(1,'Open het menu van je browser.')+step(2,'Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.');
+    body.innerHTML=h;const go=$('instGo');if(go)go.addEventListener('click',async()=>{try{dp.prompt();await dp.userChoice;}catch(e){}dp=null;pop.hidden=true;});
+  }
+  const open=()=>{try{closePanels();}catch(e){}fill();pop.hidden=false;};
+  btn.addEventListener('click',open);
+  $('instOk').addEventListener('click',()=>{pop.hidden=true;try{localStorage.setItem('pianonoten.insthint','1');}catch(e){}});
+  // één keer vanzelf tonen, vanaf het tweede bezoek (na de eerste rondleiding)
+  let seen=false,tour=false;try{seen=localStorage.getItem('pianonoten.insthint')==='1';tour=localStorage.getItem('pianonoten.tourseen')==='1';}catch(e){}
+  if(!seen&&tour)setTimeout(()=>{if(pop.hidden&&mode==='idle'&&!document.querySelector('.modal:not([hidden])'))open();},4500);
 })();
 /* nooit zoomen */
 (function(){try{const vp=window.visualViewport,mt=document.querySelector('meta[name=viewport]');const fix=()=>{if(vp&&vp.scale>1.01&&mt){const c=mt.content;mt.content='width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,x=1';setTimeout(()=>{mt.content=c;},60);}};if(vp){vp.addEventListener('resize',fix);vp.addEventListener('scroll',()=>{if(vp.scale>1.01)fix();});}}catch(e){}const stop=e=>{e.preventDefault();};
@@ -2409,7 +2437,7 @@ if(window.claude||/iPhone|iPad/.test(navigator.userAgent))$('export').hidden=tru
 if(!navigator.requestMIDIAccess)$('midi').hidden=true;
 $('sig').textContent='';SIGS.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('sig').append(o);});
 try{const z=localStorage.getItem('pianonoten.zoom');if(z&&+z>=2&&+z<=12)$('zoom').value=z;
-  const hh=JSON.parse(localStorage.getItem('pianonoten.hands')||'null');if(hh){for(const h of ['L','R'])if(['on','mute','hide'].includes(hh[h]))handMode[h]=hh[h];syncChips();}
+  
   const sn=localStorage.getItem('pianonoten.snap2');if(sn==='bar'||sn==='beat')snapUnit=sn;}catch(e){}
 view.span=+$('zoom').value;
 renderLib();updateLoopUI();
