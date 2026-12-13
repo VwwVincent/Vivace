@@ -306,6 +306,7 @@ select.songsel{padding-top:0;padding-bottom:0}
 #splash b,#infoScr b{display:block;font:600 clamp(22px,4.2vmin,32px)/1.2 var(--f-body,system-ui,sans-serif);letter-spacing:.06em;color:#f2ece1}
 #splash small,#infoScr small{display:block;margin-top:6px;font:400 clamp(12px,2.2vmin,15px)/1.3 var(--f-body,system-ui,sans-serif);color:#9a9da3;letter-spacing:.02em}
 
+@media (min-width:561px){#songBtn,#songNote{display:none}}
 .songbtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 16px var(--f-body);text-align:left}
 .songbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.songbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.songbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 .songlist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:18px;overflow-x:hidden;overflow-y:auto;background:var(--surface)}
@@ -333,7 +334,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 104</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 106</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -395,7 +396,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 
 <aside class="panel left" id="menuPanel" aria-label="Menu">
   <h2>Vivace <button class="ic" id="menuClose" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
-  <span class="note">Nummer</span>
+  <span class="note" id="songNote">Nummer</span>
   <button type="button" id="songBtn" class="songbtn" aria-haspopup="dialog"><span id="songBtnT">Kies een nummer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <select id="songSel" hidden aria-hidden="true" tabindex="-1"></select>
   <span id="srcTag" hidden></span>
@@ -1017,6 +1018,8 @@ function keyGeom(W){
   return {kw,bw,X};
 }
 let dpr=1,L={};
+const _rcv=document.createElement('canvas');_rcv.width=_rcv.height=1;const _rcx=_rcv.getContext('2d',{willReadFrequently:true}),_rc={};
+function rgbOf(c){if(_rc[c])return _rc[c];_rcx.clearRect(0,0,1,1);_rcx.fillStyle=c;_rcx.fillRect(0,0,1,1);const d=_rcx.getImageData(0,0,1,1).data;return _rc[c]=d[0]+','+d[1]+','+d[2];}
 let beamOn=true;try{beamOn=localStorage.getItem('pianonoten.beam')!=='0';}catch(e){}
 function draw(){
   colors();
@@ -1126,9 +1129,14 @@ function draw(){
       if(!r.ok&&r.expected!=null&&r.expected!==r.p){g.font='600 11px Inter, sans-serif';g.textBaseline='bottom';g.fillStyle=C.bad;const ek=gm.X(r.expected);g.fillText('moest '+nm(r.expected),Math.min(W-70,ek.x),y-9);}
     }
   }
-  // lichtgloed omhoog uit elke noot die nu klinkt, even breed als de noot
-  if(beamOn&&active.size){const N=34,sh=rollH/N;for(const [p,cl] of active){const k=gm.X(p),cx=k.x+k.w/2,w=Math.max(6,k.w-2);g.fillStyle=cl||C.accent;
-    for(let i=0;i<N;i++){const a=Math.pow(1-i/N,1.5),y0=rollH-(i+1)*sh,h=sh+0.6;g.globalAlpha=0.10*a;g.fillRect(cx-w*0.85,y0,w*1.7,h);g.globalAlpha=0.20*a;g.fillRect(cx-w/2,y0,w,h);g.globalAlpha=0.30*a;g.fillRect(cx-w*0.22,y0,w*0.44,h);}}g.globalAlpha=1;}
+  // lichtgloed omhoog uit elke noot die nu klinkt, even breed als de noot (vloeiende verlopen, geen streepjes)
+  if(window.__demoBeam!=null)active.set(window.__demoBeam,C.accent);
+  if((beamOn||window.__demoBeam!=null)&&active.size){for(const [p,cl] of active){const k=gm.X(p),cx=k.x+k.w/2,w=Math.max(6,k.w-2),rgb=rgbOf(cl||C.accent);
+    const gv=g.createLinearGradient(0,rollH,0,0);gv.addColorStop(0,'rgba('+rgb+',0.34)');gv.addColorStop(0.5,'rgba('+rgb+',0.12)');gv.addColorStop(1,'rgba('+rgb+',0)');
+    const gh=g.createLinearGradient(cx-w*0.8,0,cx+w*0.8,0);gh.addColorStop(0,'rgba(0,0,0,0)');gh.addColorStop(0.5,'rgba(0,0,0,1)');gh.addColorStop(1,'rgba(0,0,0,0)');
+    g.save();g.beginPath();g.rect(cx-w*0.8,0,w*1.6,rollH);g.clip();
+    g.fillStyle=gv;g.fillRect(cx-w*0.8,0,w*1.6,rollH);
+    g.fillStyle=gv;g.fillRect(cx-w*0.45,0,w*0.9,rollH);g.restore();}}
   // beginlijn
   g.fillStyle=C.accent;g.fillRect(0,rollH-2,W,2);
   // toetsen (met diepte)
@@ -1176,7 +1184,7 @@ function stopAll(){
   setPlayIcon(false);draw();
 }
 let metSnd=true,metGlow=true;try{metGlow=localStorage.getItem('pianonoten.metglow')!=='0';}catch(e){}
-function glowAt(w,accent){if(!metGlow)return;const c=ctx();setTimeout(()=>{const g=$('metGlow'),cv=document.querySelector('canvas');if(!g||!cv||!L.kbH)return;const r=cv.getBoundingClientRect();
+function glowAt(w,accent,force){if(!metGlow&&!force)return;const c=ctx();setTimeout(()=>{const g=$('metGlow'),cv=document.querySelector('canvas');if(!g||!cv||!L.kbH)return;const r=cv.getBoundingClientRect();
   g.style.left=r.left+'px';g.style.width=r.width+'px';g.style.top=(r.top+L.rollH)+'px';g.style.height=L.kbH+'px';g.hidden=false;
   g.style.boxShadow=accent?'0 0 70px 26px var(--accent),inset 0 0 60px 22px var(--accent)':'0 0 50px 18px var(--accent),inset 0 0 44px 14px var(--accent)';
   g.style.border='3px solid var(--accent)';
@@ -2203,18 +2211,21 @@ renderPresets();applyTheme();
 (function(){
   const STEPS=[
    {t:'Welkom bij Vivace',x:'Een korte rondleiding door alle functies. Tik telkens op Volgende om verder te gaan.'},
-   {el:['menuBtn'],t:'Menu',x:'Kies hier een nummer, pas kleuren en instellingen aan of upload je eigen MIDI-bestand.'},
+   {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, upload je eigen MIDI-bestand, zet Vivace op je beginscherm of zoek naar updates.'},
+   {el:['songTitle'],t:'Titel en nummer kiezen',x:'Een lange titel scrolt vanzelf heen en weer, zodat je alles kunt lezen. Tik op de titel om de lijst met nummers te openen en een ander nummer te kiezen.'},
    {el:['toStart','play'],t:'Afspelen en naar het begin',x:'Start of pauzeer het nummer. De knop ernaast springt terug naar het begin.'},
    {el:['speedBtn'],t:'Tempo en zoom',x:'Speel langzamer om te oefenen. De zoom bepaalt hoeveel noten je tegelijk ziet.'},
    {el:['chipL','chipR'],t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Zo oefen je elke hand apart.'},
    {el:['loopBtn'],t:'Stuk herhalen',x:'Kies een stukje op de rol en laat het blijven herhalen. Dubbeltik op Begin of Einde om te wisselen tussen tel en maat. Wissen doe je met het kruisje.'},
-   {el:['metBtn'],t:'Metronoom',x:'Tik om te wisselen tussen uit, alleen aftellen en doorlopend tikken. Het volume stel je in bij Geluid.'},
+   {el:['metBtn'],t:'Metronoom',x:'Tik om te wisselen tussen uit, doorlopend tikken, aftellen en doorlopend, of alleen aftellen. De metronoom laat ook de toetsen en de rol zacht pulseren. Het volume stel je in bij Geluid.'},
+   {rect:'keys',demo:'pulse',t:'Metronoom pulseert',x:'Zo zie je de maat: bij elke tik licht het klavier even op en de rol flitst zacht, op de eerste tel sterker. Je zet dit uit bij Instellingen, onder “Metronoom laten pulseren”.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, draai aan de knoppen en stel het metronoomvolume in met de schuif.'},
-   {el:['pracBtn'],t:'Oefenen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm.'},
+   {el:['pracBtn'],t:'Oefenen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
    {el:['scrub'],t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
    {rect:'roll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan.'},
+   {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je meteen welke noten er recht boven liggen en welke er net naast. Je zet dit uit bij Instellingen, onder “Lichtstraal boven gespeelde noten”.'},
    {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
-   {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s, onder Instellingen een reset en onder Info de versie. Veel plezier met Vivace!'}
+   {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen zet je de lichtgloed boven noten, de metronoompuls en de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
   ];
   let root=null,i=0,steps=[],busy=0;
   const PAD=7;
@@ -2249,8 +2260,12 @@ renderPresets();applyTheme();
   function setCard(s,snap){const cd=root.querySelector('.tcard'),ch=natH(cd),c=cardTarget(spotTarget(s),ch);
     Object.assign(tg,{x:c.x,y:c.y,ch:c.ch});if(snap||cur.ch===0)Object.assign(cur,{x:c.x,y:c.y,ch:c.ch});kick();}
   function place(snap){const s=steps[i];setSpot(s,snap);setCard(s,snap);apply();}
+  let demoT=0,demoK=0;
+  function demo(kind){clearInterval(demoT);demoT=0;window.__demoBeam=null;try{draw();}catch(e){}
+    if(kind==='pulse'){let n=0;const f=()=>{glowAt(0,n%4===0,true);n++;};f();demoT=setInterval(f,700);}
+    else if(kind==='beam'){const ks=[60,64,67,72,67,64];let n=0;const f=()=>{window.__demoBeam=(n%3===2)?null:ks[n%ks.length];n++;try{draw();}catch(e){}};f();demoT=setInterval(f,650);}}
   function fill(){
-    const s=steps[i],b=root.querySelector('.tbody');
+    const s=steps[i],b=root.querySelector('.tbody');demo(s.demo);
     root.querySelector('h3').textContent=s.t;root.querySelector('p').textContent=s.x;
     root.querySelectorAll('.tdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
     root.querySelector('.tprev').hidden=i===0;
@@ -2261,7 +2276,7 @@ renderPresets();applyTheme();
     setSpot(steps[n]);
     setTimeout(()=>{i=n;fill();setCard(steps[n]);
       setTimeout(()=>{b.classList.remove('swap');busy=0;},220);},200);}
-  function close(){if(!root)return;const r=root;root=null;cancelAnimationFrame(raf);raf=0;cur=tg=null;r.classList.remove('on');removeEventListener('resize',onR);removeEventListener('keydown',onK,true);setTimeout(()=>r.remove(),400);}
+  function close(){demo(null);if(!root)return;const r=root;root=null;cancelAnimationFrame(raf);raf=0;cur=tg=null;r.classList.remove('on');removeEventListener('resize',onR);removeEventListener('keydown',onK,true);setTimeout(()=>r.remove(),400);}
   const onR=()=>{if(root)place(false);};
   const onK=e=>{if(!root)return;if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();go(i+1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1);}};
   function start(){
