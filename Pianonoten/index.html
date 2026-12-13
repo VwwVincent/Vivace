@@ -334,7 +334,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 107</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 108</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2213,15 +2213,15 @@ renderPresets();applyTheme();
    {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, zet Vivace op je beginscherm, start deze rondleiding of zoek naar updates.'},
    {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
    {el:['toStart','play'],t:'Afspelen en naar het begin',x:'Start of pauzeer het nummer. De knop ernaast springt terug naar het begin.'},
-   {el:['speedBtn'],t:'Tempo en zoom',x:'Speel langzamer om te oefenen. De zoom bepaalt hoeveel noten je tegelijk ziet.'},
+   {el:['speedBtn'],rect:'roll',demo:'zoom',t:'Tempo en zoom',x:'Speel langzamer om te oefenen. De zoom bepaalt hoeveel noten je tegelijk ziet.'},
    {el:['chipL','chipR'],t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Zo oefen je elke hand apart.'},
-   {el:['loopBtn'],t:'Stuk herhalen',x:'Kies een stukje op de rol en laat het blijven herhalen. Dubbeltik op Begin of Einde om te wisselen tussen tel en maat. Wissen doe je met het kruisje.'},
+   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen',x:'Kies een stukje op de rol en laat het blijven herhalen. Dubbeltik op Begin of Einde om te wisselen tussen tel en maat. Wissen doe je met het kruisje.'},
    {el:['metBtn'],t:'Metronoom',x:'Tik om te wisselen tussen uit, doorlopend tikken, aftellen en doorlopend, of alleen aftellen. De metronoom laat ook de toetsen en de rol zacht pulseren. Het volume stel je in bij Geluid.'},
    {rect:'keys',demo:'pulse',t:'Metronoom pulseert',x:'Zo zie je de maat: bij elke tik licht het klavier even op en de rol flitst zacht, op de eerste tel sterker. Je zet dit uit bij Instellingen, onder “Metronoom laten pulseren”.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, draai aan de knoppen en stel het metronoomvolume in met de schuif.'},
    {el:['pracBtn'],t:'Oefenen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
-   {el:['scrub'],t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
-   {rect:'roll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan.'},
+   {el:['scrub'],rect:'roll',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
+   {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je meteen welke noten er recht boven liggen en welke er net naast. Je zet dit uit bij Instellingen, onder “Lichtstraal boven gespeelde noten”.'},
    {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
    {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen zet je de lichtgloed boven noten, de metronoompuls en de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
@@ -2229,18 +2229,21 @@ renderPresets();applyTheme();
   let root=null,i=0,steps=[],busy=0;
   const PAD=7;
   function rectFor(s){
-    if(s.el){let r=null;for(const id of s.el){const e=$(id);if(!e)continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
+    let r=null;
+    if(s.el){for(const id of s.el){const e=$(id);if(!e)continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
       r=r?{l:Math.min(r.l,b.left),t:Math.min(r.t,b.top),r:Math.max(r.r,b.right),b:Math.max(r.b,b.bottom)}:{l:b.left,t:b.top,r:b.right,b:b.bottom};}
-      return r&&{l:r.l-PAD,t:r.t-PAD,r:r.r+PAD,b:r.b+PAD};}
+      if(r)r={l:r.l-PAD,t:r.t-PAD,r:r.r+PAD,b:r.b+PAD};}
     if(s.rect){const cv=$('roll').getBoundingClientRect(),kb=(typeof L!=='undefined'&&L)?L.kbH:100,rh=cv.height-kb,top=$('uiTop').getBoundingClientRect().bottom+4;
-      return s.rect==='roll'?{l:cv.left+6,t:Math.min(top,cv.top+rh-40),r:cv.right-6,b:cv.top+rh-6}:{l:cv.left+4,t:cv.top+rh+4,r:cv.right-4,b:cv.bottom-4};}
-    return null;}
+      const q=s.rect==='roll'?{l:cv.left+6,t:Math.min(top,cv.top+rh-40),r:cv.right-6,b:cv.top+rh-6}:{l:cv.left+4,t:cv.top+rh+4,r:cv.right-4,b:cv.bottom-4};
+      r=r?{l:Math.min(r.l,q.l),t:Math.min(r.t,q.t),r:Math.max(r.r,q.r),b:Math.max(r.b,q.b)}:q;}
+    return r;}
   let cur=null,tg=null,raf=0,lastT=0;
   function natH(cd){const h=cd.style.height;cd.style.height='auto';const v=cd.offsetHeight;cd.style.height=h;return v;}
   function spotTarget(s){const r=rectFor(s),vw=innerWidth,vh=innerHeight;
     return r?{r,l:r.l,t:r.t,w:r.r-r.l,h:r.b-r.t}:{r:null,l:vw/2,t:vh/2,w:0,h:0};}
-  function cardTarget(sp,ch){const cd=root.querySelector('.tcard'),cw=cd.offsetWidth,vw=innerWidth,vh=innerHeight,r=sp.r;let x,y;
-    if(!r){x=(vw-cw)/2;y=(vh-ch)/2;}
+  function cardTarget(sp,ch,st){const cd=root.querySelector('.tcard'),cw=cd.offsetWidth,vw=innerWidth,vh=innerHeight,r=sp.r;let x,y;
+    if(st&&['zoom','loop','scrub','scroll'].includes(st.demo)){const wide=vw>=700;x=wide?vw-cw-14:(vw-cw)/2;y=wide?(vh-ch)/2:vh-ch-12;}
+    else if(!r){x=(vw-cw)/2;y=(vh-ch)/2;}
     else{x=(r.l+r.r)/2-cw/2;
       if(r.b-r.t>vh*0.45)y=(r.t+r.b)/2-ch/2;
       else if((r.t+r.b)/2<vh/2)y=r.b+16;else y=r.t-16-ch;}
@@ -2256,11 +2259,37 @@ renderPresets();applyTheme();
   function setSpot(s,snap){const sp=spotTarget(s);root.querySelector('.tspot').classList.toggle('has',!!sp.r);
     tg=Object.assign(tg||{x:0,y:0,ch:0},{l:sp.l,t:sp.t,w:sp.w,h:sp.h,r:sp.r});
     if(!cur)cur=Object.assign({},tg);if(snap)Object.assign(cur,tg);kick();}
-  function setCard(s,snap){const cd=root.querySelector('.tcard'),ch=natH(cd),c=cardTarget(spotTarget(s),ch);
+  function setCard(s,snap){const cd=root.querySelector('.tcard'),ch=natH(cd),c=cardTarget(spotTarget(s),ch,s);
     Object.assign(tg,{x:c.x,y:c.y,ch:c.ch});if(snap||cur.ch===0)Object.assign(cur,{x:c.x,y:c.y,ch:c.ch});kick();}
   function place(snap){const s=steps[i];setSpot(s,snap);setCard(s,snap);apply();}
-  let demoT=0,demoK=0;
-  function demo(kind){clearInterval(demoT);demoT=0;window.__demoBeam=null;try{draw();}catch(e){}
+  let demoT=0,demoK=0,demoRaf=0,demoUndo=null,hand=null;
+  const HAND='<svg viewBox="0 0 24 24" width="46" height="46"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10h.5V9a1.5 1.5 0 0 1 3 0v1.5h.5a1.5 1.5 0 0 1 3 0V16c0 3-2 5-5 5h-2c-2 0-3.5-1-4.5-2.5L5 14.5a1.5 1.5 0 0 1 2.3-1.8L9 14z" fill="#fff" stroke="#14161c" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+  function handEl(){if(!hand&&root){hand=document.createElement('div');hand.style.cssText='position:fixed;left:0;top:0;z-index:2;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));transition:opacity .25s';hand.innerHTML=HAND;root.appendChild(hand);}return hand;}
+  function handAt(x,y,o){const h=handEl();if(!h)return;h.style.transform='translate3d('+(x-17)+'px,'+(y-3)+'px,0)';h.style.opacity=o==null?1:o;}
+  const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  function stopDemo(){clearInterval(demoT);demoT=0;cancelAnimationFrame(demoRaf);demoRaf=0;if(demoUndo){try{demoUndo();}catch(e){}demoUndo=null;}if(hand){hand.style.opacity=0;}}
+  function runRaf(init,frame){const t0=performance.now();demoUndo=init();const f=now=>{if(!root)return;frame(now-t0);try{draw();}catch(e){}demoRaf=requestAnimationFrame(f);};demoRaf=requestAnimationFrame(f);}
+  function rollBox(){const cv=$('roll').getBoundingClientRect();return {cv,rh:L.rollH,x:cv.left+cv.width*(innerWidth>=700?0.3:0.5)};}
+  function demoAnim(kind){
+    if(kind==='zoom'){runRaf(()=>{const o=view.span;return()=>{view.span=o;};},t=>{view.span=6.5+4.2*Math.sin(t/1300);});}
+    else if(kind==='loop'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp};loop=null;loopOn=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;try{updateLoopUI();}catch(e){}};},t=>{
+      const c=t%6200,B=rollBox(),a=view.head+view.span*0.25,len=view.span*0.38,pps=L.pps,yOf=tt=>B.cv.top+B.rh-(tt-view.head)*pps;
+      if(c<2000){const p=ease(c/2000),e=a+p*len;selTmp={a,b:e,from:a};loop=null;loopOn=false;handAt(B.x,yOf(e),1);}
+      else if(c<4200){selTmp=null;loop={a,b:a+len};loopOn=true;handAt(B.x,yOf(a+len),0);}
+      else if(c<4800){selTmp=null;loop={a,b:a+len};loopOn=true;}
+      else{selTmp=null;loop=null;loopOn=false;handAt(B.x,yOf(a),0);}});}
+    else if(kind==='scrub'){let h0=0;runRaf(()=>{h0=view.head;return()=>{view.head=h0;try{syncScrub();draw();}catch(e){}if(hand)hand.style.opacity=0;};},t=>{
+      const c=t%5200,D=Math.min(song.dur*0.3,10);let p=0,o=1;
+      if(c<500){p=0;o=c/500;}else if(c<2000)p=ease((c-500)/1500);else if(c<2800)p=1;else if(c<4300)p=1-ease((c-2800)/1500);else{p=0;o=Math.max(0,1-(c-4300)/500);}
+      view.head=Math.max(0,h0+p*D);try{syncScrub();}catch(e){}
+      const r=$('scrub').getBoundingClientRect(),mx=+$('scrub').max||1,fr=Math.min(1,Math.max(0,(+$('scrub').value)/mx));handAt(r.left+10+fr*(r.width-20),r.top+r.height/2,o);});}
+    else if(kind==='scroll'){let h0=0;runRaf(()=>{h0=view.head;return()=>{view.head=h0;try{syncScrub();draw();}catch(e){}if(hand)hand.style.opacity=0;};},t=>{
+      const B=rollBox(),A=Math.min(B.rh*0.22,110),yc=B.cv.top+B.rh*0.5,c=t%5600;let y=yc,o=1;
+      if(c<500){o=c/500;y=yc;}else if(c<4800){y=yc+A*Math.sin((c-500)/4300*Math.PI*2);}else{o=Math.max(0,1-(c-4800)/600);}
+      view.head=Math.max(0,h0+A/L.pps+(y-yc)/L.pps);try{syncScrub();}catch(e){}handAt(B.x,y,o);});}}
+
+  function demo(kind){stopDemo();window.__demoBeam=null;try{draw();}catch(e){}
+    if(['zoom','loop','scrub','scroll'].includes(kind)){demoAnim(kind);return;}
     if(kind==='pulse'){let n=0;const f=()=>{glowAt(0,n%4===0,true);n++;};f();demoT=setInterval(f,700);}
     else if(kind==='beam'){const ks=[60,64,67,72,67,64];let n=0;const f=()=>{window.__demoBeam=(n%3===2)?null:ks[n%ks.length];n++;try{draw();}catch(e){}};f();demoT=setInterval(f,650);}}
   function fill(){
