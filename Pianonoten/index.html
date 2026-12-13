@@ -338,7 +338,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 121</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 122</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -350,11 +350,12 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <span class="sp"></span>
       <button class="ic" id="toStart" type="button" aria-label="Naar het begin" title="Naar het begin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5 9 12l10 7z" fill="currentColor"/></svg></button>
       <button class="ic play" id="play" type="button" aria-label="Afspelen" title="Afspelen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
+      <button class="ic" id="repBtn" type="button" aria-label="Herhaal het hele nummer" aria-pressed="false" title="Herhaal het hele nummer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
       <span class="sp"></span>
       <button class="pillbtn" id="speedBtn" type="button" aria-label="Tempo" title="Tempo: tik om het tempo aan te passen"><span id="speedLbl">120 BPM</span></button>
       <button class="chip L" id="chipL" type="button" aria-label="Linkerhand" title="Linkerhand: tik om te wisselen tussen aan, gedempt en verborgen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(24 0) scale(-1 1)"><path d="M8.6 11.5V6M11.8 11.5V4M15 11.5V5M18 12V8" stroke-width="2.6"/><path d="M7.2 12.5h11.4v2.2a5.3 5.3 0 0 1-5.3 5.3h-.8a5.3 5.3 0 0 1-5.3-5.3z" stroke-width="1.6"/><path d="M7.6 14.2 4.4 10.8" stroke-width="2.6"/></g></svg></button>
       <button class="chip R" id="chipR" type="button" aria-label="Rechterhand" title="Rechterhand: tik om te wisselen tussen aan, gedempt en verborgen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ><path d="M8.6 11.5V6M11.8 11.5V4M15 11.5V5M18 12V8" stroke-width="2.6"/><path d="M7.2 12.5h11.4v2.2a5.3 5.3 0 0 1-5.3 5.3h-.8a5.3 5.3 0 0 1-5.3-5.3z" stroke-width="1.6"/><path d="M7.6 14.2 4.4 10.8" stroke-width="2.6"/></g></svg></button>
-      <button class="ic" id="loopBtn" type="button" aria-label="Stuk herhalen" title="Stuk herhalen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+      <button class="ic" id="loopBtn" type="button" aria-label="Stuk herhalen" title="Stuk herhalen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v14h3M16 5h3v14h-3"/><path d="M9.5 12h5" stroke-dasharray="1 3" stroke-linecap="round"/></svg></button>
       <button class="ic" id="metBtn" type="button" aria-label="Metronoom" title="Metronoom: opties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8l-2.2-16h-3.6z"/><path d="M12 17 16 7"/><circle cx="16" cy="7" r="1.3" fill="currentColor"/></svg></button>
       <button class="ic" id="sndBtn" type="button" aria-label="Geluid" title="Geluid: tonen en knoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M10 4v16M16 8v8M22 11v2" transform="translate(-1 0)"/><circle cx="4" cy="14" r="1.6" fill="currentColor"/><circle cx="10" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="15" r="1.6" fill="currentColor"/></svg></button>
       <button class="ic" id="pracBtn" type="button" aria-label="Meespelen" title="Meespelen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
@@ -1206,10 +1207,12 @@ function glowAt(w,accent,force){if(!metGlow&&!force)return;const c=ctx();setTime
     try{f.animate([{opacity:accent?.2:.11},{opacity:0}],{duration:accent?520:420,easing:'ease-out'});}catch(e){}}
   },Math.max(0,(w-c.currentTime)*1000));}
 function clickAt(w,accent){glowAt(w,accent);if(!metSnd)return;const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,(accent?0.5:0.32)*SM.met(SND.met)),w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
+let repAll=false;try{repAll=localStorage.getItem('pianonoten.repall')==='1';}catch(e){}
 let metMode='off';try{const m=localStorage.getItem('pianonoten.metro2');metMode=m==='1'?'count':m==='2'?'cont':m==='3'?'both':'off';}catch(e){}
 function startPlayback(from,countIn){countIn=countIn&&(metMode==='count'||metMode==='both');
   const c=ctx(),orig=$('src').value==='orig'&&song.buf;let speed=orig?1:speedFactor();
-  const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
+  let lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
+  if(!lp&&repAll){let e=0;if(orig)e=song.buf.duration;else for(const n of song.notes)if(n.t1>e)e=n.t1;if(e>0.2)lp={a:0,b:e};}
   if(lp&&(from>=lp.b-0.05||from<lp.a-0.05))from=lp.a;
   newBus();haltSched();lookUntil=0;lookRet=false;
   const orig0=!!orig;let lead=0,pl_cin=null;const tS=c.currentTime+0.12;
@@ -2015,6 +2018,8 @@ $('demo').addEventListener('click',()=>{if(mode==='idle')loadExample();});
 $('midi').addEventListener('click',connectMidi);
 $('micTest').addEventListener('click',micTest);
 $('play').addEventListener('click',play);
+(function(){const b=$('repBtn');const upd=()=>{b.classList.toggle('active',repAll);b.setAttribute('aria-pressed',String(repAll));b.title=repAll?'Hele nummer herhalen: aan':'Herhaal het hele nummer';};upd();
+  b.addEventListener('click',()=>{repAll=!repAll;try{localStorage.setItem('pianonoten.repall',repAll?'1':'0');}catch(_){}upd();toast(repAll?'Het hele nummer blijft herhalen':'Herhalen van het nummer uit',false,2200);if(mode==='play')startPlayback(view.head);});})();
 $('toStart').addEventListener('click',()=>{if(pr)endPractice(true);stopAll();view.head=0;syncScrub();draw();});
 $('prac').addEventListener('click',startPractice);
 $('fwBtn').addEventListener('click',startFollow);
@@ -2247,7 +2252,7 @@ renderPresets();applyTheme();
 (function(){const b=$('resetApp');let armed=0,t=0;
   b.addEventListener('click',()=>{
     if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
-    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','mono','engine','insthint','beam','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','repall','mono','engine','insthint','beam','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
     try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
     location.reload();});})();
 /* rondleiding */
@@ -2256,10 +2261,10 @@ renderPresets();applyTheme();
    {t:'Welkom bij Vivace',x:'Een korte rondleiding door alle functies. Tik telkens op Volgende om verder te gaan.'},
    {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, zet Vivace op je beginscherm, start deze rondleiding of zoek naar updates.'},
    {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
-   {el:['toStart','play'],t:'Afspelen en naar het begin',x:'Start of pauzeer het nummer. De knop ernaast springt terug naar het begin.'},
+   {el:['toStart','play','repBtn'],t:'Afspelen en naar het begin',x:'Start of pauzeer het nummer. De knop links springt terug naar het begin. De knop rechts herhaalt het hele nummer: zodra het einde bereikt is, begint het meteen opnieuw.'},
    {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo en speel langzamer met de schuif. Zo kun je een moeilijk stuk rustig instuderen.'},
    {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
-   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen',x:'Kies een stukje op de rol en laat het blijven herhalen. Begin en einde springen na het loslaten naar de dichtstbijzijnde tel. Wissen doe je met het kruisje.'},
+   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Begin en einde springen na het loslaten naar de dichtstbijzijnde tel. Wissen doe je met het kruisje.'},
    {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Tik erop voor een venstertje met opties: doorlopend tikken, aftellen (3, 2, 1) en laten pulseren. Bij elke tik pulseren het klavier en de rol zacht, op de eerste tel sterker. Onderaan stel je het volume van de metronoom in.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, en draai aan de knoppen voor het karakter van de klank.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
