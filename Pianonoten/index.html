@@ -97,7 +97,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .top{transition:opacity .6s ease}.top.dim{opacity:.28}@media (hover:hover){.top.dim:hover{opacity:1}}
 .bar1{display:flex;align-items:center;gap:12px}
 .bar1 .sp{flex:1;min-width:0}
-.title{flex:1;min-width:0;font:600 14px var(--f-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;color:var(--ink)}
+.title{cursor:pointer;flex:1;min-width:0;font:600 14px var(--f-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;color:var(--ink)}
 button.ic{width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;border-radius:50%;justify-content:center;color:var(--ink);position:relative}
 button.ic:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);border-color:transparent}
 button.ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -333,7 +333,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 101</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 102</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -790,7 +790,10 @@ function toast(t,err,ms){
 const panelOpen=()=>document.querySelector('.panel.open');
 function status(t,err){const e=$('status');e.textContent=t||'';e.className=err?'err':'';if(t&&!panelOpen())toast(t,err);}
 function pstatus(t,err){const e=$('pstatus');e.textContent=t||'';e.className=err?'err':'';if(t&&(err||!(pr||fw)))toast(t,err);}
-function setTag(t){$('srcTag').textContent=t;$('songTitle').textContent=t;try{renderSongList();}catch(e){}}
+function marq(){const t=$('songTitle'),s=t.firstElementChild;if(!s)return;try{if(s._a){s._a.cancel();s._a=null;}}catch(e){}t.style.textOverflow='ellipsis';
+  const over=s.scrollWidth-(t.clientWidth-12);if(t.clientWidth<20||over<=2)return;t.style.textOverflow='clip';
+  try{s._a=s.animate([{transform:'translateX(0)'},{transform:'translateX(0)',offset:.2},{transform:'translateX('+(-over)+'px)',offset:.8},{transform:'translateX('+(-over)+'px)'}],{duration:over*38+4500,iterations:Infinity,direction:'alternate',easing:'linear'});}catch(e){}}
+function setTag(t){$('srcTag').textContent=t;{const tt=$('songTitle');tt.textContent='';const sp=document.createElement('span');sp.textContent=t;sp.style.display='inline-block';tt.append(sp);tt.title=t;requestAnimationFrame(()=>requestAnimationFrame(marq));}try{renderSongList();}catch(e){}}
 function setPlayIcon(on){const b=$('play');b.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';b.setAttribute('aria-label',on?'Pauze':'Afspelen');b.title=on?'Pauze':'Afspelen';}
 function barBottom(){try{const b=Math.ceil($('uiTop').getBoundingClientRect().bottom)+2;document.documentElement.style.setProperty('--pbt',b+'px');return b;}catch(e){return 70;}}
 addEventListener('resize',barBottom);
@@ -2292,6 +2295,8 @@ renderPresets();applyTheme();
       anim.onfinish=()=>{anim=null;d.open=false;d.style.overflow='';};anim.oncancel=()=>{anim=null;d.style.overflow='';};}
   });}
 })();
+$('songTitle').addEventListener('click',()=>{try{closePanels();}catch(e){}$('songBtn').click();});
+addEventListener('resize',()=>{clearTimeout(window.__mq);window.__mq=setTimeout(marq,200);});
 /* installatiehint */
 (function(){
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
