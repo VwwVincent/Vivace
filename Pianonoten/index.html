@@ -334,7 +334,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 106</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 107</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -480,7 +480,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
     <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
   </details>
-  <div class="infobar"><button type="button" id="instBtn">Zet op beginscherm</button><br><button type="button" id="helpBtn">Help</button><br><button type="button" id="updBtn">Zoek naar updates</button><br><button type="button" id="infoBtn">Info</button></div>
+  <div class="infobar"><button type="button" id="instBtn">Zet op beginscherm</button><br><button type="button" id="helpBtn">Rondleiding</button><br><button type="button" id="updBtn">Zoek naar updates</button><br><button type="button" id="infoBtn">Info</button></div>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -1131,12 +1131,11 @@ function draw(){
   }
   // lichtgloed omhoog uit elke noot die nu klinkt, even breed als de noot (vloeiende verlopen, geen streepjes)
   if(window.__demoBeam!=null)active.set(window.__demoBeam,C.accent);
-  if((beamOn||window.__demoBeam!=null)&&active.size){for(const [p,cl] of active){const k=gm.X(p),cx=k.x+k.w/2,w=Math.max(6,k.w-2),rgb=rgbOf(cl||C.accent);
+  if((beamOn||window.__demoBeam!=null)&&active.size){for(const [p,cl] of active){const k=gm.X(p),cx=k.x+k.w/2,w=Math.max(6,k.w-3),rgb=rgbOf(cl||C.accent);
     const gv=g.createLinearGradient(0,rollH,0,0);gv.addColorStop(0,'rgba('+rgb+',0.34)');gv.addColorStop(0.5,'rgba('+rgb+',0.12)');gv.addColorStop(1,'rgba('+rgb+',0)');
-    const gh=g.createLinearGradient(cx-w*0.8,0,cx+w*0.8,0);gh.addColorStop(0,'rgba(0,0,0,0)');gh.addColorStop(0.5,'rgba(0,0,0,1)');gh.addColorStop(1,'rgba(0,0,0,0)');
-    g.save();g.beginPath();g.rect(cx-w*0.8,0,w*1.6,rollH);g.clip();
-    g.fillStyle=gv;g.fillRect(cx-w*0.8,0,w*1.6,rollH);
-    g.fillStyle=gv;g.fillRect(cx-w*0.45,0,w*0.9,rollH);g.restore();}}
+        g.save();g.beginPath();g.rect(cx-w/2,0,w,rollH);g.clip();
+    g.fillStyle=gv;g.fillRect(cx-w/2,0,w,rollH);
+    g.fillStyle=gv;g.fillRect(cx-w*0.25,0,w*0.5,rollH);g.restore();}}
   // beginlijn
   g.fillStyle=C.accent;g.fillRect(0,rollH-2,W,2);
   // toetsen (met diepte)
@@ -2211,8 +2210,8 @@ renderPresets();applyTheme();
 (function(){
   const STEPS=[
    {t:'Welkom bij Vivace',x:'Een korte rondleiding door alle functies. Tik telkens op Volgende om verder te gaan.'},
-   {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, upload je eigen MIDI-bestand, zet Vivace op je beginscherm of zoek naar updates.'},
-   {el:['songTitle'],t:'Titel en nummer kiezen',x:'Een lange titel scrolt vanzelf heen en weer, zodat je alles kunt lezen. Tik op de titel om de lijst met nummers te openen en een ander nummer te kiezen.'},
+   {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, zet Vivace op je beginscherm, start deze rondleiding of zoek naar updates.'},
+   {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
    {el:['toStart','play'],t:'Afspelen en naar het begin',x:'Start of pauzeer het nummer. De knop ernaast springt terug naar het begin.'},
    {el:['speedBtn'],t:'Tempo en zoom',x:'Speel langzamer om te oefenen. De zoom bepaalt hoeveel noten je tegelijk ziet.'},
    {el:['chipL','chipR'],t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Zo oefen je elke hand apart.'},
@@ -2431,7 +2430,8 @@ syncChips();
   cb.checked=true;
   async function acquire(){
     if(!cb.checked||document.hidden||lock||!navigator.wakeLock)return;
-    try{const l=await navigator.wakeLock.request('screen');lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null;});}catch(e){}
+    if(released)return;
+    try{const l=await navigator.wakeLock.request('screen');if(released){try{l.release();}catch(_){}return;}lock=l;l.addEventListener('release',()=>{if(lock===l){lock=null;if(!released&&!document.hidden)setTimeout(acquire,300);}});}catch(e){}
   }
   function drop(){try{if(lock)lock.release();}catch(e){}lock=null;}
   // na 10 min zonder tik of gespeelde noot: waarschuwing (30 s), daarna scherm vrijgeven
@@ -2446,8 +2446,9 @@ syncChips();
     else if(d>=570000){W.hidden=false;WS.textContent='Anders mag het scherm zo uitgaan.';}
   },1000);
   cb.addEventListener('change',()=>{try{localStorage.setItem('pianonoten.awake',cb.checked?'1':'0');}catch(e){}cb.checked?acquire():drop();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)acquire();});
-  addEventListener('pageshow',acquire);
+  const back=()=>{if(document.hidden)return;act();acquire();let n=0;const r=setInterval(()=>{if(lock||released||++n>20)clearInterval(r);else acquire();},1500);};
+  document.addEventListener('visibilitychange',back);
+  addEventListener('pageshow',back);addEventListener('focus',back);
   document.addEventListener('pointerdown',acquire,{passive:true});   // sommige browsers eisen een tik
   setInterval(acquire,15000);acquire();
 })();
