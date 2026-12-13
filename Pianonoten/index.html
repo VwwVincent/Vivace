@@ -175,6 +175,8 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 #tour .tspot{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:18px;box-shadow:0 0 0 100vmax rgba(5,7,10,.7);pointer-events:none}
 #tour .tspot::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--accent);opacity:0;animation:tpulse 1.8s ease-out infinite}
 #tour .tspot.has::after{opacity:1}
+#tour .tmark{position:fixed;left:0;top:0;width:0;height:0;box-sizing:border-box;border:3px solid var(--accent);border-radius:16px;pointer-events:none;opacity:0;transition:left .35s,top .35s,width .35s,height .35s,opacity .25s;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 22px 4px var(--accent);animation:tmk 1.3s ease-in-out infinite}
+@keyframes tmk{50%{box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 34px 10px var(--accent)}}
 @keyframes tpulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.14,1.4);opacity:0}}
 #tour .tcard{position:fixed;min-height:0;left:0;top:0;width:min(330px,calc(100vw - 28px));box-sizing:border-box;background:rgba(22,24,29,.82);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:#f4efe6;border-radius:26px;padding:22px 22px 16px;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.1) inset;}
 #tour .tbody>*{transition:opacity .3s ease,transform .45s cubic-bezier(.22,1,.3,1)}
@@ -334,7 +336,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 108</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 109</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2256,7 +2258,9 @@ renderPresets();applyTheme();
     for(const key of ['l','t','w','h','x','y','ch']){const d=tg[key]-cur[key];if(Math.abs(d)>.3){cur[key]+=d*k;moving=true;}else cur[key]=tg[key];}
     apply();if(moving)raf=requestAnimationFrame(tick);}
   function kick(){if(!raf){lastT=performance.now();raf=requestAnimationFrame(tick);}}
-  function setSpot(s,snap){const sp=spotTarget(s);root.querySelector('.tspot').classList.toggle('has',!!sp.r);
+  function setMark(s){const m=root&&root.querySelector('.tmark');if(!m)return;const r=(s.el&&s.rect)?rectFor({el:s.el}):null;
+    if(r){m.style.left=r.l+'px';m.style.top=r.t+'px';m.style.width=(r.r-r.l)+'px';m.style.height=(r.b-r.t)+'px';m.style.opacity=1;}else m.style.opacity=0;}
+  function setSpot(s,snap){setMark(s);const sp=spotTarget(s);root.querySelector('.tspot').classList.toggle('has',!!sp.r);
     tg=Object.assign(tg||{x:0,y:0,ch:0},{l:sp.l,t:sp.t,w:sp.w,h:sp.h,r:sp.r});
     if(!cur)cur=Object.assign({},tg);if(snap)Object.assign(cur,tg);kick();}
   function setCard(s,snap){const cd=root.querySelector('.tcard'),ch=natH(cd),c=cardTarget(spotTarget(s),ch,s);
@@ -2312,7 +2316,7 @@ renderPresets();applyTheme();
     try{if(mode==='play')stopAll();else if(mode==='follow')endFollow(true);}catch(e){}
     steps=STEPS.filter(s=>s.el?s.el.some(id=>{const e=$(id);if(!e)return false;const b=e.getBoundingClientRect();return b.width&&b.height;}):true);
     i=0;root=document.createElement('div');root.id='tour';root.setAttribute('role','dialog');root.setAttribute('aria-label','Rondleiding');
-    root.innerHTML='<div class="tspot"></div><div class="tcard"><button class="tx" type="button" aria-label="Rondleiding sluiten">×</button><div class="tbody"><h3></h3><p></p></div><div class="tdots"></div><div class="trow"><button class="tprev" type="button">Terug</button><button class="tnext pri" type="button">Volgende</button></div></div>';
+    root.innerHTML='<div class="tspot"></div><div class="tmark"></div><div class="tcard"><button class="tx" type="button" aria-label="Rondleiding sluiten">×</button><div class="tbody"><h3></h3><p></p></div><div class="tdots"></div><div class="trow"><button class="tprev" type="button">Terug</button><button class="tnext pri" type="button">Volgende</button></div></div>';
     document.body.appendChild(root);
     root.querySelector('.tx').addEventListener('click',close);
     root.querySelector('.tprev').addEventListener('click',()=>go(i-1));
