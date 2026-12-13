@@ -336,7 +336,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 109</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 110</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -462,6 +462,8 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <div class="sl"><label for="sens">Gevoeligheid</label><input id="sens" type="range" min="4" max="30" value="12"><b id="sensV">12%</b></div>
     </div>
     <label class="tg" style="margin-top:8px"><input type="checkbox" id="monoCb" checked><span>Enkele noten (minder valse toetsen)</span></label>
+    <label class="sl" for="engSel" style="margin-top:8px"><span>Toonherkenning</span><select id="engSel"><option value="spec">Standaard (spectrum)</option><option value="yin">YIN (één noot, nauwkeuriger)</option></select></label>
+    <p class="note" style="margin:4px 0 0">YIN is gemaakt voor losse noten, één tegelijk. Voor akkoorden kies je Standaard.</p>
   </details>
   </div>
   <details id="colBox" class="mi"><summary>Kleuren</summary>
@@ -1488,6 +1490,18 @@ function askMic(){
     $('maYes').onclick=()=>done(true);$('maNo').onclick=()=>done(false);});
 }
 let micLvlPct=0;
+let engine='spec';try{engine=localStorage.getItem('pianonoten.engine')==='yin'?'yin':'spec';}catch(e){}
+const YW=2048,YT=720,yd=new Float32Array(YT+1);
+// YIN (de Cheveigné & Kawahara): grondtoon van één toon; geeft MIDI-nummer of -1
+function yinMidi(win,len,sr){
+  const n0=len-YW-YT;if(n0<0)return -1;let e=0;for(let j=0;j<YW;j++){const v=win[n0+j];e+=v*v;}if(e/YW<1e-8)return -1;
+  const tmin=Math.floor(sr/4300);let run=0;yd[0]=1;
+  for(let t=1;t<=YT;t++){let d=0;for(let j=0;j<YW;j++){const x=win[n0+j]-win[n0+j+t];d+=x*x;}run+=d;yd[t]=run>0?d*t/run:1;}
+  let tau=-1;for(let t=tmin;t<YT;t++){if(yd[t]<0.15){while(t+1<YT&&yd[t+1]<yd[t])t++;tau=t;break;}}
+  if(tau<0)return -1;
+  let b=tau;if(tau>1&&tau<YT){const a=yd[tau-1],c=yd[tau+1],m=a+c-2*yd[tau];if(m>1e-9)b=tau+(a-c)/(2*m);}
+  const f=sr/b;if(!(f>25))return -1;return Math.round(69+12*Math.log2(f/440));
+}
 let monoMode=true;try{monoMode=localStorage.getItem('pianonoten.mono')!=='0';}catch(e){}
 function monoFilter(mags,found,seg){
   let bi=-1,bm=0;for(let i=0;i<PN.NN;i++)if(found[i]>bm){bm=found[i];bi=i;}
@@ -1531,7 +1545,9 @@ async function openMic(cb){
       let mx=0;for(let i=0;i<PN.NN;i++)if(mags[i]>mx)mx=mags[i];
       ref=Math.max(mx,ref*0.9985);nz.push(mx);if(nz.length>110)nz.shift();if((++nzc&7)===0){const q=nz.slice().sort((x,y)=>x-y);nfl=Math.max(0.0018,Math.min(0.004,3*q[Math.floor(q.length*0.15)]));}const base=Math.max(nfl,sens*ref);
       for(let i=0;i<PN.NN;i++)thr[i]=seg.active(i)?0.5*base:base;
-      PN.pickNotes(mags,thr,res,found);if(monoMode&&!cb.poly)monoFilter(mags,found,seg);
+      if(engine==='yin'&&!cb.poly){found.fill(0);const mm=yinMidi(win,win.length,SR),bi=mm-PN.MIDI_LO;
+        if(bi>=0&&bi<PN.NN){const v=Math.max(mags[bi],bi>0?mags[bi-1]:0,bi<PN.NN-1?mags[bi+1]:0);if(v>=base)found[bi]=v;}}
+      else{PN.pickNotes(mags,thr,res,found);if(monoMode&&!cb.poly)monoFilter(mags,found,seg);}
       const t=(tot-fresh)/SR;seg.feed(t,found,hop/SR);micLvlPct=Math.round(Math.max(0,Math.min(100,(20*Math.log10(Math.max(lvl,1e-5))+50)/45*100)));if(cb.onFrame)cb.onFrame(t,seg,mx);
     }
   };
@@ -1955,6 +1971,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('songPop').hidde
 
 
 /* ---------- noten horen bij handmatig scrollen ---------- */
+$('engSel').value=engine;$('engSel').addEventListener('change',e=>{engine=e.target.value==='yin'?'yin':'spec';try{localStorage.setItem('pianonoten.engine',engine);}catch(_){}});
 $('monoCb').checked=monoMode;$('monoCb').addEventListener('change',e=>{monoMode=e.target.checked;try{localStorage.setItem('pianonoten.mono',monoMode?'1':'0');}catch(_){}});
 $('beamCb').checked=beamOn;$('beamCb').addEventListener('change',e=>{beamOn=e.target.checked;try{localStorage.setItem('pianonoten.beam',beamOn?'1':'0');}catch(_){}draw();});
 $('metPulse').checked=metGlow;$('metPulse').addEventListener('change',e=>{metGlow=e.target.checked;try{localStorage.setItem('pianonoten.metglow',metGlow?'1':'0');}catch(_){}});
@@ -2205,7 +2222,7 @@ renderPresets();applyTheme();
 (function(){const b=$('resetApp');let armed=0,t=0;
   b.addEventListener('click',()=>{
     if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
-    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','mono','insthint','beam','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','mono','engine','insthint','beam','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
     try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
     location.reload();});})();
 /* rondleiding */
