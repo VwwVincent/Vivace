@@ -141,6 +141,7 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .pop input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid var(--surface)}
 .pop label.pl{font-size:14px}.pop label.pl b{font-size:16px}
 .pop .seg button{height:44px;min-height:44px;border-radius:22px;font-size:15px}
+#popMet{width:min(340px,94vw);padding:14px 16px}
 #popSnd{width:min(430px,94vw);padding:14px 16px;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .sndh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.sndh b{flex:1;font-size:15px}
 .mini{border-radius:99px;padding:6px 12px;font-size:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -337,7 +338,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 120</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 121</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -354,7 +355,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <button class="chip L" id="chipL" type="button" aria-label="Linkerhand" title="Linkerhand: tik om te wisselen tussen aan, gedempt en verborgen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(24 0) scale(-1 1)"><path d="M8.6 11.5V6M11.8 11.5V4M15 11.5V5M18 12V8" stroke-width="2.6"/><path d="M7.2 12.5h11.4v2.2a5.3 5.3 0 0 1-5.3 5.3h-.8a5.3 5.3 0 0 1-5.3-5.3z" stroke-width="1.6"/><path d="M7.6 14.2 4.4 10.8" stroke-width="2.6"/></g></svg></button>
       <button class="chip R" id="chipR" type="button" aria-label="Rechterhand" title="Rechterhand: tik om te wisselen tussen aan, gedempt en verborgen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ><path d="M8.6 11.5V6M11.8 11.5V4M15 11.5V5M18 12V8" stroke-width="2.6"/><path d="M7.2 12.5h11.4v2.2a5.3 5.3 0 0 1-5.3 5.3h-.8a5.3 5.3 0 0 1-5.3-5.3z" stroke-width="1.6"/><path d="M7.6 14.2 4.4 10.8" stroke-width="2.6"/></g></svg></button>
       <button class="ic" id="loopBtn" type="button" aria-label="Stuk herhalen" title="Stuk herhalen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
-      <button class="ic" id="metBtn" type="button" aria-label="Metronoom" title="Metronoom (aftellen): aan of uit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8l-2.2-16h-3.6z"/><path d="M12 17 16 7"/><circle cx="16" cy="7" r="1.3" fill="currentColor"/></svg></button>
+      <button class="ic" id="metBtn" type="button" aria-label="Metronoom" title="Metronoom: opties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8l-2.2-16h-3.6z"/><path d="M12 17 16 7"/><circle cx="16" cy="7" r="1.3" fill="currentColor"/></svg></button>
       <button class="ic" id="sndBtn" type="button" aria-label="Geluid" title="Geluid: tonen en knoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M10 4v16M16 8v8M22 11v2" transform="translate(-1 0)"/><circle cx="4" cy="14" r="1.6" fill="currentColor"/><circle cx="10" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="15" r="1.6" fill="currentColor"/></svg></button>
       <button class="ic" id="pracBtn" type="button" aria-label="Meespelen" title="Meespelen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
     </div>
@@ -368,7 +369,13 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <div class="tones" id="tones"></div>
     <div class="sampst" id="sampSt" hidden></div>
     <div class="knobs" id="knobs"></div>
-    <label class="pl" for="metFader" style="margin:14px 0 0"><span>Metronoom <b id="metV"></b></span><input id="metFader" type="range" min="0" max="100" step="1"></label>
+  </div>
+  <div class="pop" id="popMet" hidden>
+    <div class="sndh"><b>Metronoom</b></div>
+    <label class="tg"><input type="checkbox" id="metCont"><span>Doorlopend tikken</span></label>
+    <label class="tg"><input type="checkbox" id="metCount"><span>Aftellen (3, 2, 1)</span></label>
+    <label class="tg"><input type="checkbox" id="metPulse" checked><span>Laten pulseren</span></label>
+    <label class="pl" for="metFader" style="margin:12px 0 0"><span>Volume <b id="metV"></b></span><input id="metFader" type="range" min="0" max="100" step="1"></label>
   </div>
   <div class="pop" id="popSpeed" hidden>
     <label class="pl" for="speed"><span>Tempo <b id="speedV">100 BPM</b></span><input id="speed" type="range" min="40" max="120" value="100" step="5"></label>
@@ -478,7 +485,6 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   <details id="setBox" class="mi"><summary>Instellingen</summary>
     <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
     <label class="tg"><input type="checkbox" id="beamCb" checked><span>Lichtstraal boven gespeelde noten</span></label>
-    <label class="tg"><input type="checkbox" id="metPulse" checked><span>Metronoom laten pulseren</span></label>
     <label class="tg"><input type="checkbox" id="keyLet"><span>Lettertjes op de toetsen</span></label>
     <input type="checkbox" id="keepAwake" checked hidden>
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
@@ -807,10 +813,10 @@ function setTag(t){$('srcTag').textContent=t;{const tt=$('songTitle');tt.textCon
 function setPlayIcon(on){const b=$('play');b.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';b.setAttribute('aria-label',on?'Pauze':'Afspelen');b.title=on?'Pauze':'Afspelen';}
 function barBottom(){try{const b=Math.ceil($('uiTop').getBoundingClientRect().bottom)+2;document.documentElement.style.setProperty('--pbt',b+'px');return b;}catch(e){return 70;}}
 addEventListener('resize',barBottom);
-function openPanel(n){closePop();$('popSnd').hidden=true;$('sndBtn').classList.remove('active');barBottom();$('scrim').classList.toggle('below',n!=='menu');for(const p of document.querySelectorAll('.panel'))p.classList.remove('open');$(n==='menu'?'menuPanel':'pracPanel').classList.add('open');$('scrim').hidden=false;}
+function openPanel(n){closePop();$('popMet').hidden=true;$('metBtn').classList.toggle('open',false);$('popSnd').hidden=true;$('sndBtn').classList.remove('active');barBottom();$('scrim').classList.toggle('below',n!=='menu');for(const p of document.querySelectorAll('.panel'))p.classList.remove('open');$(n==='menu'?'menuPanel':'pracPanel').classList.add('open');$('scrim').hidden=false;}
 function closePanels(){const mp=$('menuPanel'),was=mp&&mp.classList.contains('open');for(const p of document.querySelectorAll('.panel'))p.classList.remove('open');$('scrim').hidden=true;
   if(was)setTimeout(()=>{if(!mp.classList.contains('open'))for(const d of mp.querySelectorAll('details'))d.open=false;},350);}
-function openLoopPop(){closePanels();$('popSnd').hidden=true;$('sndBtn').classList.remove('active');$('popSpeed').hidden=true;$('speedBtn').classList.remove('active');}
+function openLoopPop(){closePanels();$('popMet').hidden=true;$('popSnd').hidden=true;$('sndBtn').classList.remove('active');$('popSpeed').hidden=true;$('speedBtn').classList.remove('active');}
 function closePop(){$('popSpeed').hidden=true;$('speedBtn').classList.remove('active');}
 function fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');}
 
@@ -2031,12 +2037,18 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();closePop();}})
     draw3=(n,k)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ringHtml(n,k)+'<g stroke-width="2.3" transform="translate(12 12.4) scale(.68) translate(-12 -13)">'+BASE+'</g></svg>';
   const TXT={off:'Metronoom uit',count:'Metronoom: alleen aftellen (3, 2, 1) voor je begint; tijdens het spelen alleen pulserende flitsen',cont:'Metronoom: alleen doorlopend tijdens het spelen',both:'Metronoom: aftellen (3, 2, 1) en daarna doorlopend'};
   const upd=()=>{b.classList.toggle('active',metMode!=='off');b.setAttribute('aria-pressed',metMode!=='off');
-    b.innerHTML=((metMode==='count'||metMode==='both')?draw3(3,-1):'<svg viewBox="0 0 24 24" aria-hidden="true">'+BASE+'</svg>');b.style.opacity=metMode==='count'?'.62':'';b.title=TXT[metMode]+' (tik om te wisselen)';b.setAttribute('aria-label',TXT[metMode]);};
+    b.innerHTML=((metMode==='count'||metMode==='both')?draw3(3,-1):'<svg viewBox="0 0 24 24" aria-hidden="true">'+BASE+'</svg>');b.style.opacity=metMode==='count'?'.62':'';b.title=TXT[metMode]+' (tik voor opties)';b.setAttribute('aria-label',TXT[metMode]);};
   upd();
   window.__ring=(n,k)=>{if(metMode!=='count'&&metMode!=='both')return;b.innerHTML=n?draw3(n,k):draw3(3,-1);};
-  b.addEventListener('click',e=>{e.stopPropagation();metMode=metMode==='off'?'cont':metMode==='cont'?'both':metMode==='both'?'count':'off';
-    try{localStorage.setItem('pianonoten.metro2',metMode==='off'?'0':metMode==='cont'?'2':metMode==='both'?'3':'1');}catch(_){}upd();toast(TXT[metMode],false,2600);
-    if(mode==='play'&&pl)pl.nb=null;});
+  const pm=$('popMet'),cc=$('metCont'),cn=$('metCount');
+  const sync=()=>{cc.checked=metMode==='cont'||metMode==='both';cn.checked=metMode==='count'||metMode==='both';};
+  const apply=()=>{metMode=cc.checked&&cn.checked?'both':cc.checked?'cont':cn.checked?'count':'off';
+    try{localStorage.setItem('pianonoten.metro2',metMode==='off'?'0':metMode==='cont'?'2':metMode==='both'?'3':'1');}catch(_){}upd();
+    if(mode==='play'&&pl)pl.nb=null;};
+  cc.addEventListener('change',apply);cn.addEventListener('change',apply);
+  window.__metPop=o=>{if(o){closePanels();closePop();$('popSnd').hidden=true;$('sndBtn').classList.remove('active');sync();}pm.hidden=!o;b.classList.toggle('open',o);};
+  b.addEventListener('click',e=>{e.stopPropagation();window.__metPop(pm.hidden);});
+  document.addEventListener('pointerdown',e=>{if(!pm.hidden&&!e.target.closest('#popMet,#metBtn'))window.__metPop(false);},true);
 })();
 /* ---------- geluidspaneel ---------- */
 (function(){
@@ -2071,11 +2083,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();closePop();}})
   tones();sampSt();
   $('sndReset').addEventListener('click',()=>{Object.assign(SND,SDEF);for(const k of SKEYS)if(k!=='met')paint(k);paintMet();tones();applySound();sndSave();});
   const pop=$('popSnd'),btn=$('sndBtn');
-  function show(o){pop.hidden=!o;btn.classList.toggle('active',o);if(o){closePanels();$('popSpeed').hidden=true;$('speedBtn').classList.remove('active');withTimeout(unlock(),1500);}}
+  function show(o){pop.hidden=!o;btn.classList.toggle('active',o);if(o){closePanels();$('popMet').hidden=true;$('popSpeed').hidden=true;$('speedBtn').classList.remove('active');withTimeout(unlock(),1500);}}
   btn.addEventListener('click',e=>{e.stopPropagation();show(pop.hidden);});
   
   })();
-$('speedBtn').addEventListener('click',e=>{e.stopPropagation();const open=$('popSpeed').hidden;closePanels();$('popSnd').hidden=true;$('sndBtn').classList.remove('active');$('popSpeed').hidden=!open;$('speedBtn').classList.toggle('active',open);});
+$('speedBtn').addEventListener('click',e=>{e.stopPropagation();const open=$('popSpeed').hidden;closePanels();$('popMet').hidden=true;$('popSnd').hidden=true;$('sndBtn').classList.remove('active');$('popSpeed').hidden=!open;$('speedBtn').classList.toggle('active',open);});
 document.addEventListener('pointerdown',e=>{if(!$('popSpeed').hidden&&!e.target.closest('#popSpeed,#speedBtn,#loopBtn')&&!(selMode&&e.target.id==='roll'))closePop();},true);
 $('chipL').addEventListener('click',()=>cycleHand('L'));$('chipR').addEventListener('click',()=>cycleHand('R'));
 $('loopBtn').addEventListener('click',()=>{
@@ -2157,7 +2169,7 @@ cv.addEventListener('wheel',e=>{if(mode==='follow'&&fw){e.preventDefault();fw.sc
 setInterval(()=>{const p=!!(pr||fw),el=$('toast');if(p){if(el.hidden){el.classList.remove('out');$('toastT').textContent='';el.hidden=false;}$('stopPrac').hidden=false;}else if(!el.hidden&&!$('toastT').textContent&&!el.classList.contains('out'))hideToast();},250);
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
-setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice',d=busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popSnd').hidden;if(d){const ae=document.activeElement;if(ae&&ae!==document.body&&$('uiTop').contains(ae)&&ae.tagName!=='INPUT')try{ae.blur();}catch(e){}}$('uiTop').classList.toggle('dim',d);},700);
+setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice',d=busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popSnd').hidden&&$('popMet').hidden;if(d){const ae=document.activeElement;if(ae&&ae!==document.body&&$('uiTop').contains(ae)&&ae.tagName!=='INPUT')try{ae.blur();}catch(e){}}$('uiTop').classList.toggle('dim',d);},700);
 
 /* ---------- kleuren ---------- */
 const THK='pianonoten.theme',PRK='pianonoten.presets',HEX=/^#[0-9a-f]{6}$/i;
@@ -2248,15 +2260,15 @@ renderPresets();applyTheme();
    {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo en speel langzamer met de schuif. Zo kun je een moeilijk stuk rustig instuderen.'},
    {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
    {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen',x:'Kies een stukje op de rol en laat het blijven herhalen. Begin en einde springen na het loslaten naar de dichtstbijzijnde tel. Wissen doe je met het kruisje.'},
-   {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Tik om te wisselen tussen uit, doorlopend tikken, aftellen en doorlopend, of alleen aftellen. Bij elke tik pulseren het klavier en de rol zacht, op de eerste tel sterker. Je zet dat uit bij Instellingen, onder “Metronoom laten pulseren”. Het volume stel je in bij Geluid.'},
-   {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, draai aan de knoppen en stel het metronoomvolume in met de schuif.'},
+   {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Tik erop voor een venstertje met opties: doorlopend tikken, aftellen (3, 2, 1) en laten pulseren. Bij elke tik pulseren het klavier en de rol zacht, op de eerste tel sterker. Onderaan stel je het volume van de metronoom in.'},
+   {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, en draai aan de knoppen voor het karakter van de klank.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
    {el:['scrub'],rect:'roll',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
    {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. '},
    {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om in of uit te zoomen: uit elkaar voor grotere noten, samen voor meer noten tegelijk.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je meteen welke noten er recht boven liggen en welke er net naast. Je zet dit uit bij Instellingen, onder “Lichtstraal boven gespeelde noten”.'},
    {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
-   {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen zet je de lichtgloed boven noten, de metronoompuls en de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
+   {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen zet je de lichtgloed boven noten, de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
   ];
   let root=null,i=0,steps=[],busy=0;
   const PAD=7;
