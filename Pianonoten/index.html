@@ -337,7 +337,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 119</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 120</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2104,7 +2104,7 @@ let drag=null;
 const ptrs=new Map();let pinch=null;
 function setZoomSmooth(v){v=Math.max(2,Math.min(12,v));view.span=v;const z=$('zoom');z.value=v;try{localStorage.setItem('pianonoten.zoom',String(v));}catch(_){}}
 cv.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'||e.pointerType==='pen'||e.pointerType==='mouse'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(e.pointerType==='touch'||e.pointerType==='pen'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
     if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];pinch={d0:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,s0:view.span};drag=null;dragH=null;selTmp=null;cv.style.cursor='grab';draw();return;}
     if(ptrs.size>2)return;if(pinch&&ptrs.size===1)pinch=null;}
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -2130,7 +2130,7 @@ cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
 });
 cv.addEventListener('pointermove',e=>{
-  if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
     if(pinch&&ptrs.size>=2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;setZoomSmooth(pinch.s0*pinch.d0/d);draw();return;}
     if(pinch)return;}
   if(dragH){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=Math.max(0,view.head+(L.rollH-y)/L.pps),bs=unitSecs();
@@ -2141,6 +2141,13 @@ const endSel=()=>{if(!selTmp)return false;const s=selTmp;selTmp=null;selMode=fal
   const bs=unitSecs();let a=snapT(s.a),b=snapT(s.b);if(b<a+bs)b=a+bs;setLoop(a,b);toast('Herhalen: '+loopLabel(),false,3000);return true;};
 const fwResync=()=>{const F=fw;if(!F)return;F.scrolling=false;let k=F.groups.findIndex(g=>g.t>=view.head-0.02);if(k<0)k=F.groups.length-1;F.i=k;F.rem=new Set(F.groups[k].ps);F.done=false;};
 const endDrag=()=>{if(drag&&drag.fw){drag=null;cv.style.cursor='grab';fwResync();return;}if(dragH){{const bs=unitSecs();let a=snapT(loop.a),b=snapT(loop.b);if(b<a+bs){if(dragH.k==='a')a=b-bs;else b=a+bs;}loop.a=Math.max(0,a);loop.b=Math.min(song.dur,b);}dragH=null;updateLoopUI();draw();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.look&&mode==='play'){drag=null;cv.style.cursor='grab';seekGo();return;}drag=null;cv.style.cursor='grab';};
+const ptrClear=()=>{ptrs.clear();pinch=null;};
+// vangnet: een losgelaten vinger die we gemist hebben mag nooit een "spookvinger" achterlaten
+['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&pinch){if(ptrs.size===0)pinch=null;else pinch.over=true;}},true));
+['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>addEventListener(ev,e=>{const n=e.touches.length;
+  if(n===0){ptrClear();return;}
+  if(ptrs.size>n){const keep=[...ptrs.entries()].sort((a,b)=>b[1].t-a[1].t).slice(0,n);ptrs.clear();keep.forEach(([k,v])=>ptrs.set(k,v));if(n<2&&pinch)pinch.over=true;}},{capture:true,passive:true}));
+addEventListener('blur',ptrClear);document.addEventListener('visibilitychange',ptrClear);
 const ptrUp=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&pinch){if(ptrs.size===0)pinch=null;else{pinch.over=true;}}};
 cv.addEventListener('pointerup',e=>{const was=!!pinch;ptrUp(e);if(!was)endDrag();});cv.addEventListener('pointercancel',e=>{const was=!!pinch;ptrUp(e);if(!was)endDrag();});cv.addEventListener('lostpointercapture',e=>{const was=!!pinch;ptrUp(e);if(!was)endDrag();});
 // vangnet: staat de speler 'aan' maar loopt er niets (bv. na scrollen tijdens herhalen), start dan opnieuw
