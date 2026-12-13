@@ -288,7 +288,7 @@ input,select,textarea{font-size:max(16px,1em)}
 #infoScr b,#infoScr small{text-shadow:0 1px 8px rgba(0,0,0,.7)}
 #infoScr small{color:#e1e3e7}
 #infoScr small+small{margin-top:14px}
-details.mi{margin-top:0;border-top:1px solid var(--line);padding:14px 0}
+details.sub{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}details.sub>summary{font:600 14px var(--f-head);list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:30px}details.sub>summary::after{content:'›';font-size:20px;color:var(--muted);transition:transform .2s}details.sub[open]>summary::after{transform:rotate(90deg)}details.sub>summary::-webkit-details-marker{display:none}details.mi{margin-top:0;border-top:1px solid var(--line);padding:14px 0}
 details.mi>summary{font:600 16px var(--f-head);list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:30px}
 details.mi>summary::after{content:'›';font-size:22px;color:var(--muted);transition:transform .2s}
 details.mi[open]>summary::after{transform:rotate(90deg)}
@@ -337,7 +337,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 113</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 115</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -465,13 +465,15 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   </details>
   </div>
   <details id="colBox" class="mi"><summary>Kleuren</summary>
-    <div class="pl2"><span class="note">Basis</span><div class="seg" id="thSeg"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Licht</button><button type="button" data-m="dark">Donker</button></div></div>
+    <div class="pl2"><span class="note">Thema</span><div class="presets" id="presets"></div></div>
+    <details id="custBox" class="sub"><summary>Aangepast</summary>
     <div class="pl2"><label class="note" for="thLight" style="display:flex;justify-content:space-between">Lichtheid achtergrond (0 tot 100) <b id="thLightV">auto</b></label><input id="thLight" type="range" min="0" max="100" value="50" class="wide"></div>
     <div class="pl2"><span class="note">Kleuren</span>
       <div class="cp3"><label><input type="color" id="cpAccent" aria-label="Accentkleur"><span>Accent</span></label><label><input type="color" id="cpR" aria-label="Kleur rechterhand"><span>Rechts</span></label><label><input type="color" id="cpL" aria-label="Kleur linkerhand"><span>Links</span></label></div></div>
-    <div class="pl2"><span class="note">Presets</span><div class="presets" id="presets"></div>
-      <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
-    <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
+      <div class="pl2"><span class="note">Eigen preset bewaren</span>
+      <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div></div>
+      <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
+    </details>
   </details>
   <details id="setBox" class="mi"><summary>Instellingen</summary>
     <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
@@ -1091,8 +1093,8 @@ function draw(){
   }else if(loop&&!selTmp){
     const hot=loopOn?1:.45;g.globalAlpha=hot;
     const ya=Y(loop.a),yb=Y(loop.b);
-    if(ya>=0&&ya<=rollH+30){pill(8,ya+3,74,28,'Begin ⇅',C.accent,C['accent-ink']);L.hit.a={x:8,y:ya+3,w:74,h:28};}
-    if(yb>=-30&&yb<=rollH){pill(8,yb-31,74,28,'Einde ⇅',C.accent,C['accent-ink']);L.hit.b={x:8,y:yb-31,w:74,h:28};}
+    if(ya>=0&&ya<=rollH+30){pill(8,ya+3,74,28,'Begin',C.accent,C['accent-ink']);L.hit.a={x:8,y:ya+3,w:74,h:28};}
+    if(yb>=-30&&yb<=rollH){pill(8,yb-31,74,28,'Einde',C.accent,C['accent-ink']);L.hit.b={x:8,y:yb-31,w:74,h:28};}
     g.globalAlpha=1;
     if(yb<rollH&&ya>0){
       const cy=Math.min(rollH-26,Math.max(96,yb+30)),lab=(loopOn?'':'uit · ')+loopLabel();
@@ -2099,7 +2101,12 @@ $('scrub').addEventListener('pointerdown',()=>{scrubbing=true;});
 addEventListener('pointerup',()=>{scrubbing=false;});addEventListener('pointercancel',()=>{scrubbing=false;});
 $('scrub').addEventListener('input',e=>{if(mode==='idle'||mode==='play'){const h0=view.head;seek(+e.target.value);scrollSound(h0,view.head);}});
 let drag=null;
+const ptrs=new Map();let pinch=null;
+function setZoomSmooth(v){v=Math.max(2,Math.min(12,v));view.span=v;const z=$('zoom');z.value=v;try{localStorage.setItem('pianonoten.zoom',String(v));}catch(_){}}
 cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'||e.pointerType==='pen'||e.pointerType==='mouse'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];pinch={d0:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,s0:view.span};drag=null;dragH=null;selTmp=null;cv.style.cursor='grab';draw();return;}
+    if(ptrs.size>2)return;if(pinch&&ptrs.size===1)pinch=null;}
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(y>L.rollH){
     // toets aanslaan: eerst zwarte, dan witte
@@ -2114,7 +2121,7 @@ cv.addEventListener('pointerdown',e=>{
   if(loop&&L.hit&&!selMode){
     const hit=h=>h&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h;
     if(L.hit.clr&&Math.hypot(x-L.hit.clr.x,y-L.hit.clr.y)<=L.hit.clr.r){clearLoop();return;}
-    for(const k of ['a','b'])if(hit(L.hit[k])){const nw=performance.now();if(lastMk&&lastMk.k===k&&nw-lastMk.t<400){lastMk=null;dragH=null;setSnap(snapUnit==='bar'?'beat':'bar',k);return;}lastMk={k,t:nw};dragH={k};cv.setPointerCapture(e.pointerId);return;}
+    for(const k of ['a','b'])if(hit(L.hit[k])){const nw=performance.now();const nw0=nw;lastMk={k,t:nw};dragH={k};cv.setPointerCapture(e.pointerId);return;}
   }
   if(selMode&&x<60){const bs=barSecs()||2,t=view.head+(L.rollH-y)/L.pps,k=Math.floor(t/bs);
     if(k>=0&&Math.abs(y-(L.rollH-((k+.5)*bs-view.head)*L.pps))<=20){barTap(k);return;}}
@@ -2123,6 +2130,9 @@ cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
 });
 cv.addEventListener('pointermove',e=>{
+  if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&ptrs.size>=2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;setZoomSmooth(pinch.s0*pinch.d0/d);draw();return;}
+    if(pinch)return;}
   if(dragH){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=Math.max(0,view.head+(L.rollH-y)/L.pps),bs=unitSecs();
     if(dragH.k==='a')loop.a=Math.max(0,Math.min(t,loop.b-bs));else loop.b=Math.min(song.dur,Math.max(t,loop.a+bs));draw();return;}
   if(selTmp){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=Math.max(0,view.head+(L.rollH-y)/L.pps);selTmp.a=Math.min(selTmp.from,t);selTmp.b=Math.max(selTmp.from,t);draw();return;}
@@ -2131,7 +2141,8 @@ const endSel=()=>{if(!selTmp)return false;const s=selTmp;selTmp=null;selMode=fal
   const bs=unitSecs();let a=snapT(s.a),b=snapT(s.b);if(b<a+bs)b=a+bs;setLoop(a,b);toast('Herhalen: '+loopLabel(),false,3000);return true;};
 const fwResync=()=>{const F=fw;if(!F)return;F.scrolling=false;let k=F.groups.findIndex(g=>g.t>=view.head-0.02);if(k<0)k=F.groups.length-1;F.i=k;F.rem=new Set(F.groups[k].ps);F.done=false;};
 const endDrag=()=>{if(drag&&drag.fw){drag=null;cv.style.cursor='grab';fwResync();return;}if(dragH){{const bs=unitSecs();let a=snapT(loop.a),b=snapT(loop.b);if(b<a+bs){if(dragH.k==='a')a=b-bs;else b=a+bs;}loop.a=Math.max(0,a);loop.b=Math.min(song.dur,b);}dragH=null;updateLoopUI();draw();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.look&&mode==='play'){drag=null;cv.style.cursor='grab';seekGo();return;}drag=null;cv.style.cursor='grab';};
-cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);cv.addEventListener('lostpointercapture',endDrag);
+const ptrUp=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&pinch){if(ptrs.size===0)pinch=null;else{pinch.over=true;}}};
+cv.addEventListener('pointerup',e=>{const was=!!pinch;ptrUp(e);if(!was)endDrag();});cv.addEventListener('pointercancel',e=>{const was=!!pinch;ptrUp(e);if(!was)endDrag();});cv.addEventListener('lostpointercapture',e=>{const was=!!pinch;ptrUp(e);if(!was)endDrag();});
 // vangnet: staat de speler 'aan' maar loopt er niets (bv. na scrollen tijdens herhalen), start dan opnieuw
 setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting&&!seeking){try{startPlayback(view.head);}catch(e){stopAll();}}},400);
 let fwWheelT=0;
@@ -2154,12 +2165,7 @@ try{const raw=localStorage.getItem(THK);if(raw){const t=JSON.parse(raw);TH={mode
   UP=(JSON.parse(localStorage.getItem(PRK)||'[]')||[]).map(p=>{if(!p.c){p.c={};for(const [k,v] of [['accent','--accent'],['R','--note'],['L','--note2']])if(HEX.test(p[k]||''))p.c[v]=p[k];}return p;});}catch(e){}
 const BUILTIN=[
  {n:'Standaard',mode:'dark',light:4,c:Object.assign({},DEFC)},
- {n:'Klassiek (auto)',mode:'auto',light:null,c:{}},
- {n:'Zonsondergang',mode:'dark',light:12,c:{'--accent':'#ffa94d','--note':'#ff7eb6','--note2':'#f5d142'}},
- {n:'Oceaan',mode:'dark',light:10,c:{'--accent':'#4fd1c5','--note':'#7399ff','--note2':'#b794f6'}},
- {n:'Neon',mode:'dark',light:4,c:{'--accent':'#3ec982','--note':'#ff7eb6','--note2':'#f5d142'}},
- {n:'Papier',mode:'light',light:97,c:{'--accent':'#2457d6','--note':'#2457d6','--note2':'#0e8f86'}},
- {n:'Warm licht',mode:'light',light:92,c:{'--accent':'#d9730d','--note':'#d6336c','--note2':'#17884a'}}];
+ {n:'Papier',mode:'light',light:97,c:{'--accent':'#2457d6','--note':'#2457d6','--note2':'#0e8f86'}}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hsl=(l,sat=18,h=215)=>'hsl('+h+','+sat+'%,'+clamp(l,0,100)+'%)';
 const _cv=document.createElement('canvas').getContext('2d');
@@ -2181,11 +2187,9 @@ function applyTheme(){
   const cs=getComputedStyle(r);
   for(const [v,id] of SLOTS){const hex=toHex(cs.getPropertyValue(v).trim()),el=$(id);if(el&&el.value!==hex)el.value=hex;}
   $('thLight').value=TH.light!=null?TH.light:(isDarkNow()?12:97);$('thLightV').textContent=TH.light!=null?String(TH.light):'auto';
-  document.querySelectorAll('#thSeg button').forEach(b=>b.classList.toggle('on',TH.light==null&&b.dataset.m===TH.mode));
   try{colors(true);draw();}catch(e){}
 }
 for(const [v,id] of SLOTS)$(id).addEventListener('input',e=>{TH.c[v]=e.target.value.toLowerCase();persist();applyTheme();});
-document.querySelectorAll('#thSeg button').forEach(b=>b.addEventListener('click',()=>{TH.mode=b.dataset.m;TH.light=null;persist();applyTheme();}));
 $('thLight').addEventListener('input',e=>{TH.light=+e.target.value;persist();applyTheme();});
 $('thReset').addEventListener('click',()=>{TH=DEFTH();persist();applyTheme();});
 function renderPresets(){
@@ -2234,15 +2238,15 @@ renderPresets();applyTheme();
    {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, zet Vivace op je beginscherm, start deze rondleiding of zoek naar updates.'},
    {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
    {el:['toStart','play'],t:'Afspelen en naar het begin',x:'Start of pauzeer het nummer. De knop ernaast springt terug naar het begin.'},
-   {el:['speedBtn','popSpeed'],rect:'roll',demo:'zoom',t:'Tempo en zoom',x:'Speel langzamer met de temposchuif. De zoomschuif bepaalt hoeveel noten je tegelijk ziet: kijk maar hoe de noten groter en kleiner worden.'},
+   {el:['speedBtn','popSpeed'],rect:'roll',demo:'zoom',t:'Tempo en zoom',x:'Speel langzamer met de temposchuif. De zoomschuif bepaalt hoeveel noten je tegelijk ziet: kijk maar hoe de noten groter en kleiner worden. Zoomen kan ook door met twee vingers op de pianorol te knijpen.'},
    {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
-   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen',x:'Kies een stukje op de rol en laat het blijven herhalen. Dubbeltik op Begin of Einde om te wisselen tussen tel en maat. Wissen doe je met het kruisje.'},
+   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen',x:'Kies een stukje op de rol en laat het blijven herhalen. Begin en einde springen na het loslaten naar de dichtstbijzijnde tel. Wissen doe je met het kruisje.'},
    {el:['metBtn'],t:'Metronoom',x:'Tik om te wisselen tussen uit, doorlopend tikken, aftellen en doorlopend, of alleen aftellen. De metronoom laat ook de toetsen en de rol zacht pulseren. Het volume stel je in bij Geluid.'},
    {rect:'keys',demo:'pulse',t:'Metronoom pulseert',x:'Zo zie je de maat: bij elke tik licht het klavier even op en de rol flitst zacht, op de eerste tel sterker. Je zet dit uit bij Instellingen, onder “Metronoom laten pulseren”.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, draai aan de knoppen en stel het metronoomvolume in met de schuif.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
    {el:['scrub'],rect:'roll',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
-   {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan.'},
+   {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. Knijp met twee vingers om in of uit te zoomen.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je meteen welke noten er recht boven liggen en welke er net naast. Je zet dit uit bij Instellingen, onder “Lichtstraal boven gespeelde noten”.'},
    {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
    {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen zet je de lichtgloed boven noten, de metronoompuls en de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
@@ -2298,10 +2302,11 @@ renderPresets();applyTheme();
       const z=$('zoom'),mn=+z.min,mx=+z.max,v=mn+1+(mx-mn-2)*(0.5+0.5*Math.sin(t/1500-Math.PI/2));view.span=v;z.value=v;
       const r=z.getBoundingClientRect();if(r.width)handAt(r.left+12+(v-mn)/(mx-mn)*(r.width-24),r.top+r.height/2,1);});}
     else if(kind==='loop'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp};loop=null;loopOn=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;try{updateLoopUI();}catch(e){}};},t=>{
-      const c=t%6200,B=rollBox(),a=view.head+view.span*0.25,len=view.span*0.38,pps=L.pps,yOf=tt=>B.cv.top+B.rh-(tt-view.head)*pps;
+      const c=t%6200,B=rollBox(),a=snapT(view.head+view.span*0.25),len=view.span*0.38,pps=L.pps,yOf=tt=>B.cv.top+B.rh-(tt-view.head)*pps;
+      const bu=unitSecs(),bEnd=Math.max(a+bu,snapT(a+len));
       if(c<2000){const p=ease(c/2000),e=a+p*len;selTmp={a,b:e,from:a};loop=null;loopOn=false;handAt(B.x,yOf(e),1);}
-      else if(c<4200){selTmp=null;loop={a,b:a+len};loopOn=true;handAt(B.x,yOf(a+len),0);}
-      else if(c<4800){selTmp=null;loop={a,b:a+len};loopOn=true;}
+      else if(c<4200){selTmp=null;loop={a,b:bEnd};loopOn=true;handAt(B.x,yOf(bEnd),c<2400?1:0);}
+      else if(c<4800){selTmp=null;loop={a,b:bEnd};loopOn=true;}
       else{selTmp=null;loop=null;loopOn=false;handAt(B.x,yOf(a),0);}});}
     else if(kind==='hands'){const seq=[['on','on'],['hide','on'],['on','on'],['on','hide'],['on','on'],['mute','on'],['on','on'],['on','mute']];let sv;
       runRaf(()=>{sv={L:handMode.L,R:handMode.R};return()=>{handMode.L=sv.L;handMode.R=sv.R;try{syncChips();draw();}catch(e){}if(hand)hand.style.opacity=0;};},t=>{
@@ -2534,7 +2539,7 @@ if(!navigator.requestMIDIAccess)$('midi').hidden=true;
 $('sig').textContent='';SIGS.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('sig').append(o);});
 try{const z=localStorage.getItem('pianonoten.zoom');if(z&&+z>=2&&+z<=12)$('zoom').value=z;
   
-  const sn=localStorage.getItem('pianonoten.snap2');if(sn==='bar'||sn==='beat')snapUnit=sn;}catch(e){}
+  snapUnit='beat';}catch(e){}
 view.span=+$('zoom').value;
 renderLib();updateLoopUI();
 (function(){
