@@ -338,7 +338,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 125</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 126</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -486,7 +486,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   <details id="setBox" class="mi"><summary>Instellingen</summary>
     <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
     <label class="tg"><input type="checkbox" id="beamCb" checked><span>Lichtstraal boven gespeelde noten</span></label>
-    <label class="tg"><input type="checkbox" id="keyLet"><span>Lettertjes op de toetsen</span></label>
+    <label class="tg"><input type="checkbox" id="keyLet"><span>Letters op de toetsen</span></label>
     <input type="checkbox" id="keepAwake" checked hidden>
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
     <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
@@ -2271,17 +2271,17 @@ renderPresets();applyTheme();
    {t:'Welkom bij Vivace',x:'Een korte rondleiding door alle functies. Tik telkens op Volgende om verder te gaan.'},
    {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, zet Vivace op je beginscherm, start deze rondleiding of zoek naar updates.'},
    {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
-   {el:['toStart','play','repBtn'],t:'Afspelen en doorlopend spelen',x:'Start of pauzeer het nummer. Links ga je terug naar het begin, rechts blijft het hele nummer doorlopend herhalen.'},
-   {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo en speel langzamer met de schuif. Zo kun je een moeilijk stuk rustig instuderen.'},
+   {el:['toStart','play','repBtn'],t:'Afspelen en doorlopend spelen',x:'Start of pauzeer het nummer. Ga terug naar het begin of speel het hele nummer doorlopend op repeat.'},
+   {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo om dit aan te passen. Zo kan je op je eigen tempo een moeilijk stuk rustig instuderen.'},
    {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
-   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Begin en einde springen na het loslaten naar de dichtstbijzijnde tel. Wissen doe je met het kruisje.'},
-   {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Tik erop voor een venstertje met opties: doorlopend tikken, aftellen (3, 2, 1) en laten pulseren. Bij elke tik pulseren het klavier en de rol zacht, op de eerste tel sterker. Onderaan stel je het volume van de metronoom in.'},
+   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Sleep het begin- en eindpunt, wissen doe je met het kruisje.'},
+   {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Tik erop voor de opties: doorlopend tikken, aftellen en laten pulseren. Onderaan stel je het volume in.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, en draai aan de knoppen voor het karakter van de klank.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
    {el:['scrub'],rect:'roll',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
    {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. '},
    {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om in of uit te zoomen: uit elkaar voor grotere noten, samen voor meer noten tegelijk.'},
-   {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je meteen welke noten er recht boven liggen en welke er net naast. Je zet dit uit bij Instellingen, onder “Lichtstraal boven gespeelde noten”.'},
+   {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je welke noten er recht boven liggen. Uitzetten kan bij Instellingen.'},
    {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
    {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen zet je de lichtgloed boven noten, de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
   ];
@@ -2301,7 +2301,7 @@ renderPresets();applyTheme();
   function spotTarget(s){const r=rectFor(s),vw=innerWidth,vh=innerHeight;
     return r?{r,l:r.l,t:r.t,w:r.r-r.l,h:r.b-r.t}:{r:null,l:vw/2,t:vh/2,w:0,h:0};}
   function cardTarget(sp,ch,st){const cd=root.querySelector('.tcard'),cw=cd.offsetWidth,vw=innerWidth,vh=innerHeight,r=sp.r;let x,y;
-    if(st&&['pinch','loop','scrub','scroll','hands','pulse'].includes(st.demo)){const wide=vw>=700;x=wide?vw-cw-14:(vw-cw)/2;y=wide?(vh-ch)/2:vh-ch-12;}
+    if(st&&['pinch','loop','scrub','scroll','hands','pulse','beam'].includes(st.demo)){const wide=vw>=700;x=wide?(st.demo==='beam'?14:vw-cw-14):(vw-cw)/2;y=wide?(vh-ch)/2:vh-ch-12;}
     else if(!r){x=(vw-cw)/2;y=(vh-ch)/2;}
     else{x=(r.l+r.r)/2-cw/2;
       if(r.b-r.t>vh*0.45)y=(r.t+r.b)/2-ch/2;
