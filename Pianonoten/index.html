@@ -148,8 +148,22 @@ input[type=checkbox]:checked{border-color:var(--accent)}input[type=checkbox]:che
 .kbh{font:600 15px var(--f-body);margin:0 2px 10px}
 .kbcard label.tg{margin:14px 2px 0}.kbcard label.tg small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 .kbbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-button.pill{min-height:42px;padding:0 6px;border-radius:21px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px var(--f-body);white-space:nowrap}
+button.pill{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:0 6px;border-radius:21px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px var(--f-body);white-space:nowrap}
 button.pill:active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+
+#akb{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center;pointer-events:none;transform:translateY(105%);transition:transform .28s cubic-bezier(.22,1,.3,1)}
+#akb.show{transform:none}
+#akb .akin{pointer-events:auto;width:min(820px,100%);box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.4);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#akb .akr{display:flex;gap:6px;margin-top:6px;justify-content:center}#akb .akr:first-child{margin-top:0}
+#akb button{flex:1 1 0;min-width:0;height:min(52px,7.2vh);padding:0;border:none;border-radius:11px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:500 20px var(--f-body);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:transform .08s,background .1s}
+#akb button:active{transform:scale(.93);background:color-mix(in srgb,var(--accent) 30%,transparent)}
+#akb button.fn{background:color-mix(in srgb,var(--ink) 16%,transparent);font-size:15px;flex:1.5 1 0}
+#akb button.sp{flex:5 1 0}
+#akb button.go{background:var(--accent);color:#000;font-weight:700;font-size:15px;flex:2 1 0}
+#akb button.on{background:var(--accent);color:#000}
+#akb button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.akb-open .modal{padding-bottom:calc(var(--akbH,260px) + 20px)}
+body.akb-open #menuPanel,body.akb-open #pracPanel{padding-bottom:calc(var(--akbH,260px) + 20px)}
 #kbTiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #kbTiles .kbt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0!important;border:none!important;border-radius:0!important;background:none!important;color:inherit;font:600 13px Inter,sans-serif;min-height:0;height:auto;width:auto;cursor:pointer;box-shadow:none!important}
 #kbTiles .kbt svg{width:100%;height:auto;border-radius:12px;background:#17120f;display:block;box-sizing:border-box;border:3px solid transparent;padding:2px}
@@ -352,7 +366,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 134</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 135</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2536,6 +2550,42 @@ renderPresets();applyTheme();
   rows.forEach(r=>r.addEventListener('click',()=>{sel.value=r.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();setTimeout(()=>toggle(false),120);}));
   sel.addEventListener('change',sync);sync();$('pracBtn').addEventListener('click',()=>toggle(false));
 })();
+
+/* ---------- eigen toetsenbord voor tekstvelden (alleen op aanraakschermen) ---------- */
+(function(){
+  if(!matchMedia('(pointer:coarse)').matches)return;
+  const box=document.createElement('div');box.id='akb';box.setAttribute('aria-hidden','true');
+  const inn=document.createElement('div');inn.className='akin';box.appendChild(inn);document.body.appendChild(box);
+  const L1='azertyuiop'.split(''),L2='qsdfghjklm'.split(''),L3='wxcvbn'.split('');
+  const N1='1234567890'.split(''),N2=['-','/',':',';','(',')','€','&','@','"'],N3=['.',',','?','!',"'"];
+  const SH='<svg viewBox="0 0 24 24"><path d="M12 4 5 12h4v7h6v-7h4z"/></svg>',BS='<svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-5-6z"/><path d="m12 9 5 6m0-6-5 6"/></svg>';
+  let el=null,layer='abc',shift=false;
+  const ins=t=>{if(!el)return;const s=el.selectionStart??el.value.length,e=el.selectionEnd??s;
+    if(el.maxLength>0&&el.value.length-(e-s)+t.length>el.maxLength)return;
+    el.setRangeText(t,s,e,'end');el.dispatchEvent(new Event('input',{bubbles:true}));};
+  const back=()=>{if(!el)return;let s=el.selectionStart??0,e=el.selectionEnd??s;if(s===e){if(s===0)return;s--;}el.setRangeText('',s,e,'end');el.dispatchEvent(new Event('input',{bubbles:true}));};
+  function row(keys,cls){const r=document.createElement('div');r.className='akr';keys.forEach(k=>r.appendChild(k));return r;}
+  function key(label,fn,cls,html){const b=document.createElement('button');b.type='button';b.className=cls||'';b.tabIndex=-1;if(html)b.innerHTML=label;else b.textContent=label;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();});b.addEventListener('click',e=>{e.preventDefault();fn();});return b;}
+  function render(){inn.innerHTML='';const ch=c=>key(layer==='abc'&&shift?c.toUpperCase():c,()=>{ins(layer==='abc'&&shift?c.toUpperCase():c);if(shift){shift=false;render();}});
+    if(layer==='abc'){
+      inn.appendChild(row(L1.map(ch)));inn.appendChild(row(L2.map(ch)));
+      inn.appendChild(row([key(SH,()=>{shift=!shift;render();},'fn'+(shift?' on':''),1),...L3.map(ch),key("'",()=>ins("'")),key(BS,back,'fn',1)]));
+      inn.appendChild(row([key('123',()=>{layer='num';render();},'fn'),key('.',()=>ins('.')),key('spatie',()=>ins(' '),'sp'),key(',',()=>ins(',')),key('Klaar',done,'go')]));
+    }else{
+      inn.appendChild(row(N1.map(c=>key(c,()=>ins(c)))));inn.appendChild(row(N2.map(c=>key(c,()=>ins(c)))));
+      inn.appendChild(row([...N3.map(c=>key(c,()=>ins(c))),key(BS,back,'fn',1)]));
+      inn.appendChild(row([key('ABC',()=>{layer='abc';render();},'fn'),key('spatie',()=>ins(' '),'sp'),key('Klaar',done,'go')]));
+    }}
+  function done(){const t=el;if(t){t.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}));t.blur();}hide();}
+  function show(t){el=t;layer='abc';shift=!t.value;render();box.classList.add('show');box.setAttribute('aria-hidden','false');
+    requestAnimationFrame(()=>{const h=inn.offsetHeight;document.documentElement.style.setProperty('--akbH',h+'px');document.body.classList.add('akb-open');setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},60);});}
+  function hide(){el=null;box.classList.remove('show');box.setAttribute('aria-hidden','true');document.body.classList.remove('akb-open');}
+  const isTxt=t=>t&&t.tagName==='INPUT'&&(t.type==='text'||t.type==='search');
+  document.querySelectorAll('input[type=text],input[type=search]').forEach(i=>i.setAttribute('inputmode','none'));
+  document.addEventListener('focusin',e=>{if(isTxt(e.target))show(e.target);});
+  document.addEventListener('focusout',e=>{if(isTxt(e.target))setTimeout(()=>{if(!isTxt(document.activeElement))hide();},60);});
+})();
 /* soepel openklappen van uitklapmenu's */
 (function(){for(const d of document.querySelectorAll('details.mi')){const sm=d.querySelector('summary');let anim=null;
   sm.addEventListener('click',e=>{e.preventDefault();if(anim){anim.cancel();anim=null;}
@@ -2702,7 +2752,7 @@ view.span=+$('zoom').value;
 renderLib();updateLoopUI();
 (function(){
   let last='';try{last=localStorage.getItem('pianonoten.last')||'';}catch(e){}
-  const its=songItems(),pick=its.find(x=>x.key===last)||its[0];
+  const its=songItems(),pick=its.find(x=>x.key===last)||its.find(x=>x.key&&x.key.startsWith('def:Experience Easy'))||its[0];
   if(pick){const v=pick.v;if(v==='demo')loadExample();else if(v.startsWith('def:'))openDefault(+v.slice(4));else{const it=(libLoad()||[]).find(x=>'id:'+x.id===v);if(it)openLibSong(it);}}
   renderSongList();
 })();;toast('');
