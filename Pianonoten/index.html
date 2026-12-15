@@ -366,7 +366,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 138</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 140</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -401,9 +401,9 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   </div>
   <div class="pop" id="popMet" hidden>
     <div class="sndh"><b>Metronoom</b></div>
-    <label class="tg"><input type="checkbox" id="metCont"><span>Doorlopend tikken</span></label>
+    <label class="tg"><input type="checkbox" id="metCont"><span>Aan</span></label>
     <label class="tg"><input type="checkbox" id="metCount"><span>Aftellen (3, 2, 1)</span></label>
-    <label class="tg"><input type="checkbox" id="metPulse" checked><span>Laten pulseren</span></label>
+    <label class="tg"><input type="checkbox" id="metPulse" checked><span>Visuele metronoom</span></label>
     <label class="pl" for="metFader" style="margin:12px 0 0"><span>Volume <b id="metV"></b></span><input id="metFader" type="range" min="0" max="100" step="1"></label>
   </div>
   <div class="pop" id="popSpeed" hidden>
@@ -517,7 +517,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <div class="kbcard">
       <div class="kbh">Klavier</div>
       <div class="kbtiles" id="kbTiles"><button type="button" class="kbt" data-v="2d" aria-pressed="false"><svg viewBox="0 0 100 56" aria-hidden="true"><rect x="6" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="20" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="34" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="48" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="62" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="76" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="14" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="28" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="56" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="70" y="6" width="8" height="27" rx="1" fill="#1b1d22"/></svg><span>2D</span></button><button type="button" class="kbt" data-v="3d" aria-pressed="false"><svg viewBox="0 0 100 56" aria-hidden="true"><polygon points="7.0,6 19.5,6 12.4,40 -3.0,40" fill="#eceff3"/><polygon points="-3.0,40 12.4,40 10.4,50 -5.9,50" fill="#9aa0aa" opacity=".55"/><polygon points="21.0,6 33.5,6 29.7,40 14.3,40" fill="#eceff3"/><polygon points="14.3,40 29.7,40 28.6,50 12.3,50" fill="#9aa0aa" opacity=".55"/><polygon points="35.0,6 47.5,6 46.9,44 31.1,44" fill="#e6ae3c"/><polygon points="31.1,44 46.9,44 46.8,50 30.5,50" fill="#b9822a" opacity=".55"/><polygon points="49.0,6 61.5,6 64.2,40 48.8,40" fill="#eceff3"/><polygon points="48.8,40 64.2,40 65.0,50 48.7,50" fill="#9aa0aa" opacity=".55"/><polygon points="63.0,6 75.5,6 81.4,40 66.0,40" fill="#eceff3"/><polygon points="66.0,40 81.4,40 83.2,50 66.9,50" fill="#9aa0aa" opacity=".55"/><polygon points="77.0,6 89.5,6 98.7,40 83.3,40" fill="#eceff3"/><polygon points="83.3,40 98.7,40 101.3,50 85.1,50" fill="#9aa0aa" opacity=".55"/><polygon points="13.5,6 21.5,6 16.6,31 7.3,31" fill="#1b1d22"/><polygon points="7.3,31 16.6,31 16.1,34 6.5,34" fill="#4a4e57"/><polygon points="27.5,6 35.5,6 33.0,31 23.7,31" fill="#1b1d22"/><polygon points="23.7,31 33.0,31 32.7,34 23.2,34" fill="#4a4e57"/><polygon points="55.5,6 63.5,6 65.8,31 56.4,31" fill="#1b1d22"/><polygon points="56.4,31 65.8,31 66.1,34 56.5,34" fill="#4a4e57"/><polygon points="69.5,6 77.5,6 82.2,31 72.8,31" fill="#1b1d22"/><polygon points="72.8,31 82.2,31 82.8,34 73.2,34" fill="#4a4e57"/></svg><span>3D</span></button></div>
-      <label class="tg"><input type="checkbox" id="kbAuto"><span>Auto-klavier <small>zoomt rustig mee met de noten</small></span></label>
+      <label class="tg"><input type="checkbox" id="kbAuto"><span>Auto-zoom <small>zoomt rustig mee met de noten</small></span></label>
       <label class="tg"><input type="checkbox" id="keyLet"><span>Letters op de toetsen</span></label>
       <div class="kbbtns"><button type="button" id="kbFit" class="pill">Passend bij nummer</button><button type="button" id="kb88" class="pill">Alle 88 toetsen</button></div>
     </div>
@@ -1013,7 +1013,7 @@ const kbFull=()=>({a:Math.min(5,autoKv.wa),b:Math.max(57,autoKv.wb)});   // alle
 function clampKv(wa,w){const F=kbFull();w=Math.max(7,Math.min(F.b-F.a,w));wa=Math.max(F.a,Math.min(F.b-w,wa));kv={wa,wb:wa+w};}
 function syncRange(){range={lo:Math.max(12,12+Math.floor(kv.wa/7)*12),hi:Math.min(119,12+Math.ceil(kv.wb/7)*12-1)};}
 function setRangeP(lo,hi){autoKv={wa:wIdx(lo),wb:wIdx(hi)+1};kv={wa:autoKv.wa,wb:autoKv.wb};syncRange();try{akT=null;akLast=0;akWide=0;}catch(e){}}
-window.__kv=()=>({kv,autoKv,range});
+window.__kv=()=>({kv,autoKv,range});window.__setKv=(a,w)=>{clampKv(a,w);draw();};
 let mode='idle';           // idle | play | live | count | practice
 let practice=null;
 const flash={};
@@ -2397,21 +2397,21 @@ renderPresets();applyTheme();
   const ISSA=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
   const STEPS=[
    {t:'Welkom bij Vivace',x:'Vivace toont je muziek als vallende noten op een pianorol. We overlopen even de functies.'},
-   {el:['menuBtn'],t:'Menu',x:'Hier kies je de kleuren en de instellingen: 2D- of 3D-klavier, Auto-klavier en letters op de toetsen. Ook deze rondleiding, “Zoek naar updates”'+(ISSA?'':' en “Zet op beginscherm”')+' vind je hier.'},
+   {el:['menuBtn'],t:'Menu',x:'Hier vind je Instellingen zoals weergaveopties en kleuren.'},
    {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
    {el:['toStart','play','repBtn'],t:'Afspelen en doorlopend spelen',x:'Start of pauzeer het nummer. Ga terug naar het begin of speel het hele nummer doorlopend op repeat.'},
    {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo om dit aan te passen. Zo kan je op je eigen tempo een moeilijk stuk rustig instuderen.'},
    {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
    {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Sleep het begin- en eindpunt, wissen doe je met het kruisje.'},
-   {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Tik erop voor de opties: doorlopend tikken, aftellen en laten pulseren. Onderaan stel je het volume in.'},
+   {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Zet hier de metronoom, het aftellen of de visuele metronoom aan of uit. Liever enkel een visuele metronoom? Zet dan hier het volume van de metronoom op stil.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, en draai aan de knoppen voor het karakter van de klank.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
    {el:['scrub'],rect:'roll',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
    {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. '},
    {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om de noten groter of kleiner te maken: uit elkaar voor grotere noten, samen voor meer noten tegelijk.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je welke noten er recht boven liggen. Uitzetten kan bij Instellingen.'},
-   {rect:'keys',demo:'kb3d',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Bij Instellingen kies je tussen 2D en 3D: kijk maar, de toetsen kantelen. Je zet er ook letters op.'},
-   {rect:'keys',demo:'kbpinch',t:'Klavier zoomen',x:'Spreid of knijp met twee vingers op het klavier om minder of meer toetsen te tonen. Schuif daarna met twee vingers naar links of rechts. Of zet Auto-klavier aan bij Instellingen.'},
+   {rect:'keys',demo:'kb3d',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Bij Instellingen kan je kiezen tussen een 2D- en 3D-klavier of kan je kiezen om de notenletters te tonen op elke volle toets.'},
+   {rect:'keys',demo:'kbpinch',t:'Klavier zoomen',x:'Spreid of knijp met twee vingers op het klavier om minder of meer toetsen te tonen. Schuif daarna met twee vingers naar links of rechts. Of zet Auto-zoom aan bij Instellingen.'},
    {t:'Veel plezier!',x:'Dat was het. Deze rondleiding vind je altijd terug in het menu. Veel speelplezier met Vivace!'}
   ];
   let root=null,i=0,steps=[],busy=0;
@@ -2498,12 +2498,14 @@ renderPresets();applyTheme();
       if(c<500){o=c/500;y=yc;}else if(c<4800){y=yc+A*Math.sin((c-500)/4300*Math.PI*2);}else{o=Math.max(0,1-(c-4800)/600);}
       view.head=Math.max(0,h0+A/L.pps+(y-yc)/L.pps);try{syncScrub();}catch(e){}handAt(B.x,y,o);});}}
 
+  function tapTarget(){const st=steps[i];if(!st||!st.el)return null;for(const id of st.el){const e=$(id);if(e){const r=e.getBoundingClientRect();if(r.width&&r.height)return e;}}return null;}
+  function tapHand(el,keep){if(!el)return;const f=()=>{if(!root)return;const r=el.getBoundingClientRect();handAt(r.left+r.width/2+6,r.top+r.height*0.6,1);setTimeout(()=>{if(root&&hand)hand.style.transform=hand.style.transform.replace(/,\s*([\d.-]+)px,\s*0px\)/,(m,y)=>','+(+y+7)+'px,0px)');},450);};f();const t=setInterval(f,1400);const old=demoUndo;demoUndo=()=>{clearInterval(t);if(old)old();};}
   function demo(kind){stopDemo();window.__demoBeam=null;try{draw();}catch(e){}
     if(['pinch','kbpinch','kb3d','loop','scrub','scroll','hands'].includes(kind)){demoAnim(kind);return;}
-    if(kind==='pulse'){let n=0;const f=()=>{glowAt(0,n%4===0,true);n++;};f();demoT=setInterval(f,700);}
-    else if(kind==='beam'){const ks=[60,64,67,72,67,64];let n=0;const f=()=>{window.__demoBeam=(n%3===2)?null:ks[n%ks.length];n++;try{draw();}catch(e){}};f();demoT=setInterval(f,650);}}
+    if(kind==='pulse'){let n=0;const f=()=>{glowAt(0,n%4===0,true);n++;};f();demoT=setInterval(f,700);tapHand(tapTarget(),true);}
+    else if(kind==='beam'){tapHand(tapTarget());const ks=[60,64,67,72,67,64];let n=0;const f=()=>{window.__demoBeam=(n%3===2)?null:ks[n%ks.length];n++;try{draw();}catch(e){}};f();demoT=setInterval(f,650);}}
   function fill(){
-    const s=steps[i],b=root.querySelector('.tbody');demo(s.demo);
+    const s=steps[i],b=root.querySelector('.tbody');demo(s.demo);if(!s.demo)tapHand(tapTarget());
     root.querySelector('h3').textContent=s.t;root.querySelector('p').textContent=s.x;
     root.querySelectorAll('.tdots i').forEach((d,k)=>d.classList.toggle('on',k===i));{const tc=root.querySelector('.tcnt');if(tc)tc.textContent=(i+1)+' / '+steps.length;}
     root.querySelector('.tprev').hidden=i===0;
@@ -2514,10 +2516,10 @@ renderPresets();applyTheme();
     setSpot(steps[n]);
     setTimeout(()=>{i=n;fill();setCard(steps[n]);
       setTimeout(()=>{b.classList.remove('swap');busy=0;},220);},200);}
-  function close(){demo(null);restoreSong();if(!root)return;const r=root;root=null;cancelAnimationFrame(raf);raf=0;cur=tg=null;r.classList.remove('on');removeEventListener('resize',onR);removeEventListener('keydown',onK,true);setTimeout(()=>r.remove(),400);}
+  function close(){demo(null);restoreSong();if(prevKb){kbAuto=prevKb.auto;akT=null;akLast=0;akWide=0;if(!kbAuto)kv=prevKb.kv;prevKb=null;try{draw();}catch(e){}}if(!root)return;const r=root;root=null;cancelAnimationFrame(raf);raf=0;cur=tg=null;r.classList.remove('on');removeEventListener('resize',onR);removeEventListener('keydown',onK,true);setTimeout(()=>r.remove(),400);}
   const onR=()=>{if(root)place(false);};
   const onK=e=>{if(!root)return;if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();go(i+1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1);}};
-  let prevSong=null;
+  let prevSong=null,prevKb=null;
   function loadTourSong(){try{const ix=DEFAULTS.findIndex(d=>/^Experience/.test(d.name));if(ix<0)return;const ex=dispName('def:'+DEFAULTS[ix].name,DEFAULTS[ix].name);
     if($('srcTag').textContent===ex){prevSong=null;return;}
     let last='';try{last=localStorage.getItem('pianonoten.last')||'';}catch(e){}
@@ -2527,6 +2529,7 @@ renderPresets();applyTheme();
     if(root)return;
     try{if(mode==='play')stopAll();else if(mode==='follow')endFollow(true);}catch(e){}
     loadTourSong();
+    prevKb={kv:{wa:kv.wa,wb:kv.wb},auto:kbAuto};kbAuto=false;akT=null;kv={wa:autoKv.wa,wb:autoKv.wb};try{draw();}catch(e){}
     steps=STEPS.filter(s=>s.el?s.el.some(id=>{const e=$(id);if(!e)return false;const b=e.getBoundingClientRect();return b.width&&b.height;}):true);
     i=0;root=document.createElement('div');root.id='tour';root.setAttribute('role','dialog');root.setAttribute('aria-label','Rondleiding');
     root.innerHTML='<div class="tspot"></div><div class="tmark"></div><div class="tcard"><button class="tx" type="button" aria-label="Rondleiding sluiten">×</button><div class="tbody"><h3></h3><p></p></div><div class="tdots"></div><div class="trow"><button class="tprev" type="button">Terug</button><button class="tnext pri" type="button">Volgende</button></div></div>';
