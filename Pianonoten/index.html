@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 145</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 147</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1115,7 +1115,7 @@ function autoKbTick(){
 }
 window.__ak=()=>({on:kbAuto,t:akT});
 let kb3d=false;try{kb3d=localStorage.getItem('pianonoten.kb3d')==='1';}catch(e){}
-let kt=kb3d?1:0,ktLast=0,ktRaf=0;const kEase=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let kcv=null,kt=kb3d?1:0,ktLast=0,ktRaf=0;const kEase=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const kpress=new Map();let kpLast=0,kpRaf=0;
 function draw3dKeys(g,gm,W,rollH,kbH,litOf,showL,now,E){
   const K=0.08*E,cx=W/2,Yb=rollH+kbH,dt=Math.min(64,Math.max(0,now-(kpLast||now)));kpLast=now;let busy=false;
@@ -1144,7 +1144,7 @@ function draw3dKeys(g,gm,W,rollH,kbH,litOf,showL,now,E){
   const bh=kbH*0.62,bf=kbH*0.07*E;
   for(let p=range.lo;p<=range.hi;p++){
     if(!isBlack(p))continue;const k=gm.X(p);if(k.x>W+60||k.x+k.w<-60)continue;
-    const e=amt(p,litOf(p)),v=e?e.v:0,dy=kbH*0.02*v,yt=y0+dy,yb1=y0+bh-bf*(1-0.6*v)+dy*0.6,x0=k.x,x1=k.x+k.w;
+    const e=amt(p,litOf(p)),v=e?e.v:0,dy=kbH*0.02*v,yt=y0,yb1=y0+bh-bf*(1-0.6*v)+dy*0.6,x0=k.x,x1=k.x+k.w;
     g.fillStyle='rgba(0,0,0,'+(0.38*E*(1-0.5*v))+')';trap(x0+k.w*0.12,x1+k.w*0.3,yt,yb1+bf*(1-0.6*v)+2);g.fill();
     trap(x0,x1,yt,yb1);g.fillStyle=C.keyb;g.fill();
     if(v>0){g.globalAlpha=Math.min(1,v)*0.9;g.fillStyle=e.c;g.fill();g.globalAlpha=1;}
@@ -1283,9 +1283,9 @@ function draw(){
     g.fillStyle=gv;g.fillRect(cx-w*0.25,0,w*0.5,rollH);g.restore();}}
   // beginlijn
   g.fillStyle=C.accent;g.fillRect(0,rollH-2,W,2);
-  {const F=kbFull(),fl=F.b-F.a;if(kv.wb-kv.wa<fl-0.01){g.globalAlpha=.55;g.fillRect((kv.wa-F.a)/fl*W,rollH-6,(kv.wb-kv.wa)/fl*W,3);g.globalAlpha=1;}}
   // toetsen (met diepte)
-  if(ke>0.002){draw3dKeys(g,gm,W,rollH,kbH,p=>{const f=flash[p];return (f&&f.until>now)?f.color:((heard.get(p)||0)>now?'#4aa8ff':active.get(p));},$('keyLet').checked,now,ke);}else{
+  const litOf3=p=>{const f=flash[p];return (f&&f.until>now)?f.color:((heard.get(p)||0)>now?'#4aa8ff':active.get(p));};
+  if(ke<0.999){
   g.fillStyle=C.keyw;g.fillRect(0,rollH,W,kbH);
   const LET='C.D.EF.G.A.B',showL=$('keyLet').checked;
   for(let p=range.lo;p<=range.hi;p++){
@@ -1312,6 +1312,15 @@ function draw(){
     g.fillStyle='rgba(0,0,0,.35)';g.fillRect(k.x,y0+bh-2,k.w,2);
   }
   }
+  if(ke>=0.999)draw3dKeys(g,gm,W,rollH,kbH,litOf3,$('keyLet').checked,now,1);
+  else if(ke>0.002){
+    if(!kcv)kcv=document.createElement('canvas');
+    const ch=Math.ceil(kbH*dpr);if(kcv.width!==cv.width||kcv.height!==ch){kcv.width=cv.width;kcv.height=ch;}
+    const og=kcv.getContext('2d');og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,kcv.width,kcv.height);og.setTransform(dpr,0,0,dpr,0,-rollH*dpr);
+    draw3dKeys(og,gm,W,rollH,kbH,litOf3,$('keyLet').checked,now,ke);
+    g.globalAlpha=ke;g.drawImage(kcv,0,rollH,kcv.width/dpr,kcv.height/dpr);g.globalAlpha=1;}
+  // tweede basislijn: waar het getoonde klavier ligt t.o.v. alle 88 toetsen
+  {const F=kbFull(),fl=F.b-F.a;if(kv.wb-kv.wa<fl-0.01){g.fillStyle=C.note;g.globalAlpha=.28;g.fillRect(0,rollH,W,2);g.globalAlpha=1;g.fillRect((kv.wa-F.a)/fl*W,rollH,(kv.wb-kv.wa)/fl*W,3);}}
 }
 function follow(t){view.head=t;draw();const s=$('scrub');if(!scrubbing)s.value=Math.min(t,+s.max);}
 new ResizeObserver(draw).observe(cv);
@@ -2472,7 +2481,7 @@ renderPresets();applyTheme();
       const c=t%5000,zz=0.5-0.5*Math.cos(c/5000*Math.PI*2),v=9.5-6.5*zz;view.span=v;$('zoom').value=v;
       const B=rollBox(),cx=B.x,cy=B.cv.top+B.rh*0.55,d=50+190*zz;handAt(cx-d/2*0.94,cy+d/2*0.34,1);hand2At(cx+d/2*0.94,cy-d/2*0.34,1);});}
     else if(kind==='kb3d'){runRaf(()=>{const o=kb3d,ol=$('keyLet').checked;return()=>{kb3d=o;$('keyLet').checked=ol;draw();};},t=>{const c=t%6800;kb3d=c>=1900&&c<5600;$('keyLet').checked=(c>=600&&c<1500)||(c>=3300&&c<4300);});}
-    else if(kind==='kbpinch'){runRaf(()=>{const o={wa:kv.wa,wb:kv.wb};return()=>{kv=o;};},t=>{
+    else if(kind==='kbpinch'){runRaf(()=>{const o={wa:kv.wa,wb:kv.wb},o3=kb3d;kb3d=true;return()=>{kv=o;kb3d=o3;draw();};},t=>{
       // 1) uit elkaar: inzoomen, 2) twee vingers samen schuiven, 3) naar elkaar: uitzoomen
       const c=t%11000,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
       let zin=0,p=0;
