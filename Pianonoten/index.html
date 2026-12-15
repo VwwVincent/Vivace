@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 148</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 149</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1124,7 +1124,7 @@ function draw3dKeys(g,gm,W,rollH,kbH,litOf,showL,now,E){
   const amt=(p,lit)=>{let e=kpress.get(p);if(!e){if(!lit)return null;e={v:0,c:lit};kpress.set(p,e);}
     if(lit)e.c=lit;const tg=lit?1:0,rate=lit?0.045:0.02;e.v+=(tg-e.v)*(1-Math.exp(-dt*rate));
     if(Math.abs(tg-e.v)<0.02){e.v=tg;if(!lit){kpress.delete(p);return null;}}else busy=true;return e;};
-  g.fillStyle='#17120f';g.fillRect(0,rollH,W,kbH);
+  g.fillStyle=C.keyw;g.fillRect(0,rollH,W,kbH);g.globalAlpha=E;g.fillStyle='#17120f';g.fillRect(0,rollH,W,kbH);g.globalAlpha=1;
   const fh=kbH*0.14*E,y0=rollH+2,LET='C.D.EF.G.A.B';
   for(let p=range.lo;p<=range.hi;p++){
     if(isBlack(p))continue;const k=gm.X(p);if(k.x>W+60||k.x+k.w<-60)continue;
@@ -1138,9 +1138,14 @@ function draw3dKeys(g,gm,W,rollH,kbH,litOf,showL,now,E){
     if(v>0){g.globalAlpha=Math.min(1,v)*0.6;g.fillStyle=e.c;trap(x0,x1,sb,Yb);g.fill();g.globalAlpha=1;}
     g.fillStyle='rgba(255,255,255,.55)';trap(x0+1,x1-1,sb,sb+1.5);g.fill();
     g.fillStyle='rgba(0,0,0,.28)';trap(x0,x1,Yb-2,Yb);g.fill();
+    if(E<1){const a=1-E,hh=Yb-y0;
+      let g2=g.createLinearGradient(0,y0+hh*.86,0,Yb);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,'+(.20*a)+')');g.fillStyle=g2;trap(x0,x1,y0+hh*.86,Yb);g.fill();
+      g.fillStyle='rgba(255,255,255,'+(.35*a)+')';trap(x0+1,x0+2.5,y0,Yb-6);g.fill();
+      g.fillStyle='rgba(0,0,0,'+(.10*a)+')';trap(x1-2.5+1,x1-1+1,y0,Yb-6);g.fill();
+      g.fillStyle='rgba(0,0,0,'+(.22*a)+')';trap(x0,x1,Yb-5,Yb);g.fill();}
     const lw=(k.w)*(1+K*0.9);
-    if(showL&&lw>=11){const fs=Math.max(8,Math.min(13,lw*0.55));g.fillStyle='#000';g.font='700 '+fs+'px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(LET[((p%12)+12)%12],tx(k.x+k.w/2,sb-6),sb-6);g.textAlign='left';}
-    else if(p%12===0){g.fillStyle=v>0?'#fff':C.muted;g.font='600 10px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(nm(p),tx(k.x+k.w/2,sb-6),sb-6);g.textAlign='left';}
+    if(showL&&lw>=11){const fs=Math.max(8,Math.min(13,lw*0.55));g.fillStyle='#000';g.font='700 '+fs+'px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(LET[((p%12)+12)%12],tx(k.x+k.w/2,sb-(9-3*E)),sb-(9-3*E));g.textAlign='left';}
+    else if(p%12===0){g.fillStyle=v>0?'#fff':C.muted;g.font='600 10px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(nm(p),tx(k.x+k.w/2,sb-(9-3*E)),sb-(9-3*E));g.textAlign='left';}
   }
   const bh=kbH*0.62,bf=kbH*0.07*E;
   for(let p=range.lo;p<=range.hi;p++){
@@ -1153,6 +1158,7 @@ function draw3dKeys(g,gm,W,rollH,kbH,litOf,showL,now,E){
     const fb=yb1+bf*(1-0.6*v);trap(x0,x1,yb1,fb);g.fillStyle=C.keyb;g.fill();g.fillStyle='rgba(255,255,255,.20)';g.fill();
     if(v>0){g.globalAlpha=Math.min(1,v)*0.5;g.fillStyle=e.c;trap(x0,x1,yb1,fb);g.fill();g.globalAlpha=1;}
     g.fillStyle='rgba(0,0,0,.4)';trap(x0,x1,fb-1.5,fb);g.fill();
+    if(E<1){const a=1-E;g.fillStyle=v>0?'rgba(255,255,255,'+(.28*a)+')':'rgba(255,255,255,'+(.16*a)+')';trap(x0+2,x1-2,yb1+bf*(1-0.6*v)-bh*0.14,yb1+bf*(1-0.6*v)-2);g.fill();}
   }
   if(busy&&!kpRaf)kpRaf=requestAnimationFrame(()=>{kpRaf=0;draw();});
 }
