@@ -205,6 +205,8 @@ body.akb-open #menuPanel,body.akb-open #pracPanel{padding-bottom:calc(var(--akbH
 #tour .tspot::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--accent);opacity:0;animation:tpulse 1.8s ease-out infinite}
 #tour .tspot.has::after{opacity:1}
 #tour .tmark{position:fixed;left:0;top:0;width:0;height:0;box-sizing:border-box;border:3px solid var(--accent);border-radius:16px;pointer-events:none;opacity:0;transition:left .35s,top .35s,width .35s,height .35s,opacity .25s;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 22px 4px var(--accent);animation:tmk 1.3s ease-in-out infinite}
+#tour .tmark{border:2px solid var(--accent);border-radius:18px;box-shadow:none;animation:none}
+#tour .tmark::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--accent);animation:tpulse 1.8s ease-out infinite}
 @keyframes tmk{50%{box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 34px 10px var(--accent)}}
 @keyframes tpulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.14,1.4);opacity:0}}
 #tour .tcard{position:fixed;min-height:0;left:0;top:0;width:min(330px,calc(100vw - 28px));box-sizing:border-box;background:rgba(22,24,29,.82);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:#f4efe6;border-radius:26px;padding:22px 22px 16px;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.1) inset;}
@@ -366,7 +368,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 143</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 144</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2401,12 +2403,12 @@ renderPresets();applyTheme();
    {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
    {el:['toStart','play','repBtn'],t:'Afspelen en doorlopend spelen',x:'Start of pauzeer het nummer. Ga terug naar het begin of speel het hele nummer doorlopend op repeat.'},
    {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo om dit aan te passen. Zo kan je op je eigen tempo een moeilijk stuk rustig instuderen.'},
-   {el:['chipL','chipR'],demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
-   {el:['loopBtn'],demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Sleep het begin- en eindpunt, wissen doe je met het kruisje.'},
-   {el:['metBtn'],demo:'pulse',t:'Metronoom',x:'Zet hier de metronoom, het aftellen of de visuele metronoom aan of uit. Liever enkel een visuele metronoom? Zet dan hier het volume van de metronoom op stil.'},
+   {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
+   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Sleep het begin- en eindpunt, wissen doe je met het kruisje.'},
+   {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Zet hier de metronoom, het aftellen of de visuele metronoom aan of uit. Liever enkel een visuele metronoom? Zet dan hier het volume van de metronoom op stil.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, en draai aan de knoppen voor het karakter van de klank.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
-   {el:['scrub'],demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
+   {el:['scrub'],rect:'all',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
    {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. '},
    {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om de noten groter of kleiner te maken: uit elkaar voor grotere noten, samen voor meer noten tegelijk.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je welke noten er recht boven liggen. Uitzetten kan bij Instellingen.'},
@@ -2466,7 +2468,7 @@ renderPresets();applyTheme();
     if(kind==='pinch'){runRaf(()=>{const o=view.span,ov=$('zoom').value;return()=>{view.span=o;$('zoom').value=ov;};},t=>{
       const c=t%5000,zz=0.5-0.5*Math.cos(c/5000*Math.PI*2),v=9.5-6.5*zz;view.span=v;$('zoom').value=v;
       const B=rollBox(),cx=B.x,cy=B.cv.top+B.rh*0.55,d=50+190*zz;handAt(cx-d/2*0.94,cy+d/2*0.34,1);hand2At(cx+d/2*0.94,cy-d/2*0.34,1);});}
-    else if(kind==='kb3d'){runRaf(()=>{const o=kb3d;return()=>{kb3d=o;draw();};},t=>{kb3d=(t%7000)>2800;});}
+    else if(kind==='kb3d'){runRaf(()=>{const o=kb3d,ol=$('keyLet').checked;return()=>{kb3d=o;$('keyLet').checked=ol;draw();};},t=>{const c=t%9500;kb3d=c>=2500&&c<7000;$('keyLet').checked=c>=4800&&c<8200;});}
     else if(kind==='kbpinch'){runRaf(()=>{const o={wa:kv.wa,wb:kv.wb};return()=>{kv=o;};},t=>{
       // 1) uit elkaar: inzoomen, 2) twee vingers samen schuiven, 3) naar elkaar: uitzoomen
       const c=t%11000,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
