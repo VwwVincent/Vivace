@@ -141,6 +141,10 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .pop input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid var(--surface)}
 .pop label.pl{font-size:14px}.pop label.pl b{font-size:16px}
 .pop .seg button{height:44px;min-height:44px;border-radius:22px;font-size:15px}
+#kbTiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.kbt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 6px;border-radius:14px;border:2px solid var(--line,rgba(255,255,255,.18));background:rgba(127,127,127,.12);color:inherit;font:600 13px Inter,sans-serif;min-height:0;height:auto;width:auto;cursor:pointer}
+.kbt svg{width:100%;height:auto;border-radius:8px;background:#17120f;display:block}
+.kbt.on{border-color:var(--accent);background:rgba(127,127,127,.2)}
 #popMet{width:min(340px,94vw);padding:14px 16px}
 #popSnd{width:min(430px,94vw);padding:14px 16px;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .sndh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.sndh b{flex:1;font-size:15px}
@@ -338,7 +342,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 129</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 131</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -487,7 +491,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
     <label class="tg"><input type="checkbox" id="beamCb" checked><span>Lichtstraal boven gespeelde noten</span></label>
     <label class="tg"><input type="checkbox" id="keyLet"><span>Letters op de toetsen</span></label>
-    <div style="margin-top:10px"><label for="kbStyle" style="display:block;font-size:13px;opacity:.7;margin-bottom:6px">Klavier</label><select id="kbStyle" style="width:100%;max-width:100%"><option value="2d">2D (vlak)</option><option value="3d">3D (perspectief)</option></select></div>
+    <div style="margin-top:10px"><div style="font-size:13px;opacity:.7;margin-bottom:6px">Klavier</div><div class="kbtiles" id="kbTiles"><button type="button" class="kbt" data-v="2d" aria-pressed="false"><svg viewBox="0 0 100 56" aria-hidden="true"><rect x="6" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="20" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="34" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="48" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="62" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="76" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="14" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="28" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="56" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="70" y="6" width="8" height="27" rx="1" fill="#1b1d22"/></svg><span>2D</span></button><button type="button" class="kbt" data-v="3d" aria-pressed="false"><svg viewBox="0 0 100 56" aria-hidden="true"><polygon points="7.0,6 19.5,6 12.4,40 -3.0,40" fill="#eceff3"/><polygon points="-3.0,40 12.4,40 10.4,50 -5.9,50" fill="#9aa0aa" opacity=".55"/><polygon points="21.0,6 33.5,6 29.7,40 14.3,40" fill="#eceff3"/><polygon points="14.3,40 29.7,40 28.6,50 12.3,50" fill="#9aa0aa" opacity=".55"/><polygon points="35.0,6 47.5,6 46.9,44 31.1,44" fill="#e6ae3c"/><polygon points="31.1,44 46.9,44 46.8,50 30.5,50" fill="#b9822a" opacity=".55"/><polygon points="49.0,6 61.5,6 64.2,40 48.8,40" fill="#eceff3"/><polygon points="48.8,40 64.2,40 65.0,50 48.7,50" fill="#9aa0aa" opacity=".55"/><polygon points="63.0,6 75.5,6 81.4,40 66.0,40" fill="#eceff3"/><polygon points="66.0,40 81.4,40 83.2,50 66.9,50" fill="#9aa0aa" opacity=".55"/><polygon points="77.0,6 89.5,6 98.7,40 83.3,40" fill="#eceff3"/><polygon points="83.3,40 98.7,40 101.3,50 85.1,50" fill="#9aa0aa" opacity=".55"/><polygon points="13.5,6 21.5,6 16.6,31 7.3,31" fill="#1b1d22"/><polygon points="7.3,31 16.6,31 16.1,34 6.5,34" fill="#4a4e57"/><polygon points="27.5,6 35.5,6 33.0,31 23.7,31" fill="#1b1d22"/><polygon points="23.7,31 33.0,31 32.7,34 23.2,34" fill="#4a4e57"/><polygon points="55.5,6 63.5,6 65.8,31 56.4,31" fill="#1b1d22"/><polygon points="56.4,31 65.8,31 66.1,34 56.5,34" fill="#4a4e57"/><polygon points="69.5,6 77.5,6 82.2,31 72.8,31" fill="#1b1d22"/><polygon points="72.8,31 82.2,31 82.8,34 73.2,34" fill="#4a4e57"/></svg><span>3D</span></button></div></div>
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px"><button type="button" id="kbFit" class="linkbtn">Klavier passend bij het nummer</button><button type="button" id="kb88" class="linkbtn">Alle 88 toetsen</button></div>
     <input type="checkbox" id="keepAwake" checked hidden>
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
@@ -1056,8 +1060,7 @@ function draw3dKeys(g,gm,W,rollH,kbH,litOf,showL,now){
     if(lit)e.c=lit;const tg=lit?1:0,rate=lit?0.045:0.02;e.v+=(tg-e.v)*(1-Math.exp(-dt*rate));
     if(Math.abs(tg-e.v)<0.02){e.v=tg;if(!lit){kpress.delete(p);return null;}}else busy=true;return e;};
   g.fillStyle='#17120f';g.fillRect(0,rollH,W,kbH);
-  g.fillStyle='#a8242a';g.fillRect(0,rollH+1,W,4);
-  const fh=kbH*0.14,y0=rollH+5,LET='C.D.EF.G.A.B';
+  const fh=kbH*0.14,y0=rollH+2,LET='C.D.EF.G.A.B';
   for(let p=range.lo;p<=range.hi;p++){
     if(isBlack(p))continue;const k=gm.X(p);if(k.x>W+60||k.x+k.w<-60)continue;
     const e=amt(p,litOf(p)),v=e?e.v:0,sb=Yb-fh*(1-0.7*v),x0=k.x+1,x1=k.x+k.w-1;
@@ -2185,7 +2188,7 @@ const ptrs=new Map();let pinch=null;
 function setZoomSmooth(v){v=Math.max(2,Math.min(12,v));view.span=v;const z=$('zoom');z.value=v;try{localStorage.setItem('pianonoten.zoom',String(v));}catch(_){}}
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'||e.pointerType==='pen'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
-    if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];{const r0=cv.getBoundingClientRect(),w0=kv.wb-kv.wa,mx=(p1.x+p2.x)/2-r0.left,my=(p1.y+p2.y)/2-r0.top;pinch={kb:my>L.rollH,s0:view.span,d0:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,w0,cw:kv.wa+mx/L.W*w0};}drag=null;dragH=null;selTmp=null;cv.style.cursor='grab';draw();return;}
+    if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];{const r0=cv.getBoundingClientRect(),w0=kv.wb-kv.wa,mx=(p1.x+p2.x)/2-r0.left,my=(p1.y+p2.y)/2-r0.top;pinch={kb:my>L.rollH,s0:view.span,d0:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,w0,cw:kv.wa+mx/L.W*w0};}drag=null;dragH=null;selTmp=null;cv.style.cursor='grab';if(seeking)seekGo();draw();return;}
     if(ptrs.size>2)return;if(pinch&&ptrs.size===1)pinch=null;}
   const r=cv.getBoundingClientRect(),y=e.clientY-r.top;let x=e.clientX-r.left;
   if(y>L.rollH){
@@ -2207,7 +2210,7 @@ cv.addEventListener('pointerdown',e=>{
   if(selMode&&x<60){const bs=barSecs()||2,t=view.head+(L.rollH-y)/L.pps,k=Math.floor(t/bs);
     if(k>=0&&Math.abs(y-(L.rollH-((k+.5)*bs-view.head)*L.pps))<=20){barTap(k);return;}}
   if(selMode){const t=snapT(view.head+(L.rollH-y)/L.pps);selTmp={a:t,b:t,from:t};cv.setPointerCapture(e.pointerId);draw();return;}
-  drag={y:e.clientY,x:e.clientX,x0:e.clientX,y0:e.clientY,ax:null,play:false,look:mode==='play'};lookRet=false;if(mode==='play'){clearTimeout(seekT);seekT=0;seekPause();}if(mode==='idle'&&$('scrollSnd').checked){try{unlock();}catch(_){}}
+  drag={y:e.clientY,x:e.clientX,x0:e.clientX,y0:e.clientY,ax:null,paused:false,play:false,look:mode==='play'};lookRet=false;if(mode==='play'){clearTimeout(seekT);seekT=0;}if(mode==='idle'&&$('scrollSnd').checked){try{unlock();}catch(_){}}
   cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
 });
 cv.addEventListener('pointermove',e=>{
@@ -2218,11 +2221,12 @@ cv.addEventListener('pointermove',e=>{
     if(dragH.k==='a')loop.a=Math.max(0,Math.min(t,loop.b-bs));else loop.b=Math.min(song.dur,Math.max(t,loop.a+bs));draw();return;}
   if(selTmp){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=Math.max(0,view.head+(L.rollH-y)/L.pps);selTmp.a=Math.min(selTmp.from,t);selTmp.b=Math.max(selTmp.from,t);draw();return;}
   if(!drag)return;
+  if(drag.look&&!drag.paused){if(Math.abs(e.clientY-drag.y0)<6)return;seekPause();drag.paused=true;drag.y=e.clientY;return;}
   const dy=e.clientY-drag.y;drag.y=e.clientY;const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head+dy/L.pps));if(!drag.fw)scrollSound(h0,view.head);syncScrub();draw();});
 const endSel=()=>{if(!selTmp)return false;const s=selTmp;selTmp=null;selMode=false;
   const bs=unitSecs();let a=snapT(s.a),b=snapT(s.b);if(b<a+bs)b=a+bs;setLoop(a,b);toast('Herhalen: '+loopLabel(),false,3000);return true;};
 const fwResync=()=>{const F=fw;if(!F)return;F.scrolling=false;let k=F.groups.findIndex(g=>g.t>=view.head-0.02);if(k<0)k=F.groups.length-1;F.i=k;F.rem=new Set(F.groups[k].ps);F.done=false;};
-const endDrag=()=>{if(drag&&drag.fw){drag=null;cv.style.cursor='grab';fwResync();return;}if(dragH){{const bs=unitSecs();let a=snapT(loop.a),b=snapT(loop.b);if(b<a+bs){if(dragH.k==='a')a=b-bs;else b=a+bs;}loop.a=Math.max(0,a);loop.b=Math.min(song.dur,b);}dragH=null;updateLoopUI();draw();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.look&&mode==='play'){drag=null;cv.style.cursor='grab';seekGo();return;}drag=null;cv.style.cursor='grab';};
+const endDrag=()=>{if(drag&&drag.fw){drag=null;cv.style.cursor='grab';fwResync();return;}if(dragH){{const bs=unitSecs();let a=snapT(loop.a),b=snapT(loop.b);if(b<a+bs){if(dragH.k==='a')a=b-bs;else b=a+bs;}loop.a=Math.max(0,a);loop.b=Math.min(song.dur,b);}dragH=null;updateLoopUI();draw();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.look&&mode==='play'){const pz=drag.paused;drag=null;cv.style.cursor='grab';if(pz)seekGo();return;}drag=null;cv.style.cursor='grab';};
 const ptrClear=()=>{ptrs.clear();pinch=null;};
 // vangnet: een losgelaten vinger die we gemist hebben mag nooit een "spookvinger" achterlaten
 ['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&pinch){if(ptrs.size===0)pinch=null;else pinch.over=true;}},true));
@@ -2237,7 +2241,8 @@ setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting&&!seek
 let fwWheelT=0;
 cv.addEventListener('wheel',e=>{if(mode==='follow'&&fw){e.preventDefault();fw.scrolling=true;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));syncScrub();draw();clearTimeout(fwWheelT);fwWheelT=setTimeout(fwResync,350);return;}if(mode!=='idle'&&mode!=='play')return;e.preventDefault();const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));scrollSound(h0,view.head);if(mode==='play'){seekPause();clearTimeout(seekT);seekT=setTimeout(seekGo,450);}syncScrub();draw();},{passive:false});
 setInterval(()=>{const p=!!(pr||fw),el=$('toast');if(p){if(el.hidden){el.classList.remove('out');$('toastT').textContent='';el.hidden=false;}$('stopPrac').hidden=false;}else if(!el.hidden&&!$('toastT').textContent&&!el.classList.contains('out'))hideToast();},250);
-$('kbStyle').value=kb3d?'3d':'2d';$('kbStyle').addEventListener('change',e=>{kb3d=e.target.value==='3d';try{localStorage.setItem('pianonoten.kb3d',kb3d?'1':'0');}catch(_){}draw();});
+const kbSync=()=>document.querySelectorAll('.kbt').forEach(b=>{const on=(b.dataset.v==='3d')===kb3d;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});kbSync();
+document.querySelectorAll('.kbt').forEach(b=>b.addEventListener('click',()=>{kb3d=b.dataset.v==='3d';try{localStorage.setItem('pianonoten.kb3d',kb3d?'1':'0');}catch(_){}kbSync();draw();}));
 $('kbFit').addEventListener('click',()=>{kv={wa:autoKv.wa,wb:autoKv.wb};draw();});$('kb88').addEventListener('click',()=>{const F=kbFull();clampKv(F.a,F.b-F.a);draw();});
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
