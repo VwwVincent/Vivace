@@ -338,7 +338,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 126</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 127</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -380,7 +380,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   </div>
   <div class="pop" id="popSpeed" hidden>
     <label class="pl" for="speed"><span>Tempo <b id="speedV">100 BPM</b></span><input id="speed" type="range" min="40" max="120" value="100" step="5"></label>
-    <input id="zoom" type="range" min="2" max="12" step="0.01" value="4" hidden aria-hidden="true" tabindex="-1">
+    <label class="pl" for="zoom" style="margin-top:12px"><span>Zoom op de noten</span><input id="zoom" type="range" min="2" max="12" step="0.01" value="4"></label>
   </div>
  </div>
 </div>
@@ -487,6 +487,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
     <label class="tg"><input type="checkbox" id="beamCb" checked><span>Lichtstraal boven gespeelde noten</span></label>
     <label class="tg"><input type="checkbox" id="keyLet"><span>Letters op de toetsen</span></label>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px"><button type="button" id="kbFit" class="linkbtn">Klavier passend bij het nummer</button><button type="button" id="kb88" class="linkbtn">Alle 88 toetsen</button></div>
     <input type="checkbox" id="keepAwake" checked hidden>
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
     <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
@@ -967,6 +968,13 @@ const song={notes:[],dur:8,buf:null,mono:null,open:[],hasBeats:false,bpm:100,sig
 const SIGS=['2/4','3/4','4/4','5/4','6/4','7/4','3/8','6/8','7/8','9/8','12/8','2/2','3/2'];
 const view={head:0,span:4};
 let range={lo:36,hi:71};
+let kv={wa:0,wb:21},autoKv={wa:0,wb:21};   // zichtbaar klavier in witte-toetsen (vanaf C0); standaard = passend bij het nummer
+const wIdx=p=>Math.floor((p-12)/12)*7+WB[(((p-12)%12)+12)%12];
+const kbFull=()=>({a:Math.min(5,autoKv.wa),b:Math.max(57,autoKv.wb)});   // alle 88 toetsen: A0 t/m C8
+function clampKv(wa,w){const F=kbFull();w=Math.max(7,Math.min(F.b-F.a,w));wa=Math.max(F.a,Math.min(F.b-w,wa));kv={wa,wb:wa+w};}
+function syncRange(){range={lo:Math.max(12,12+Math.floor(kv.wa/7)*12),hi:Math.min(119,12+Math.ceil(kv.wb/7)*12-1)};}
+function setRangeP(lo,hi){autoKv={wa:wIdx(lo),wb:wIdx(hi)+1};kv={wa:autoKv.wa,wb:autoKv.wb};syncRange();}
+window.__kv=()=>({kv,autoKv,range});
 let mode='idle';           // idle | play | live | count | practice
 let practice=null;
 const flash={};
@@ -981,7 +989,7 @@ function setRange(notes){
   // ondergrens altijd een C, bovengrens altijd een B, zodat de zwarte toetsen kloppen
   lo=Math.max(12,lo-((lo%12)+12)%12);hi=Math.min(119,hi-(hi%12)+11);
   while(hi-lo<35){if(lo>12)lo-=12;if(hi-lo>=35)break;if(hi<107)hi+=12;if(lo<=12&&hi>=107)break;}
-  range={lo,hi};
+  setRangeP(lo,hi);
 }
 function setNotes(notes,tag,opt){
   opt=opt||{};handMode.L='on';handMode.R='on';try{syncChips();}catch(e){}
@@ -1028,8 +1036,8 @@ function loadExample(){setLast('demo');setNotes(beatNotes(example(),100),dispNam
 
 /* ---------- tekenen ---------- */
 function keyGeom(W){
-  const whites=((range.hi-range.lo+1)/12)*7,kw=W/whites,bw=kw*0.62;
-  const X=p=>{const o=Math.floor((p-range.lo)/12),pc=(((p-range.lo)%12)+12)%12,wi=o*7+WB[pc];return BLACK.includes(pc)?{x:(wi+1)*kw-bw/2,w:bw}:{x:wi*kw,w:kw};};
+  const kw=W/(kv.wb-kv.wa),bw=kw*0.62;
+  const X=p=>{const wi=wIdx(p),pc=(((p-12)%12)+12)%12;return BLACK.includes(pc)?{x:(wi+1-kv.wa)*kw-bw/2,w:bw}:{x:(wi-kv.wa)*kw,w:kw};};
   return {kw,bw,X};
 }
 let dpr=1,L={};
@@ -1042,7 +1050,7 @@ function draw(){
   const W=cv.clientWidth,H=cv.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(3.2e6/Math.max(1,W*H)));dpr=Math.max(1,dpr);
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
   g.setTransform(dpr,0,0,dpr,0,0);
-  const kbH=Math.max(84,Math.min(220,W*0.2)),rollH=H-kbH,pps=rollH/view.span,gm=keyGeom(W);
+  const kbH=Math.max(84,Math.min(220,W*0.2)),rollH=H-kbH,pps=rollH/view.span,gm=(syncRange(),keyGeom(W));
   L={W,H,kbH,rollH,pps,gm};
   const Y=t=>rollH-(t-view.head)*pps, now=performance.now();
   g.fillStyle=C.roll;g.fillRect(0,0,W,rollH);
@@ -1163,6 +1171,7 @@ function draw(){
     g.fillStyle=gv;g.fillRect(cx-w*0.25,0,w*0.5,rollH);g.restore();}}
   // beginlijn
   g.fillStyle=C.accent;g.fillRect(0,rollH-2,W,2);
+  {const F=kbFull(),fl=F.b-F.a;if(kv.wb-kv.wa<fl-0.01){g.globalAlpha=.55;g.fillRect((kv.wa-F.a)/fl*W,rollH-6,(kv.wb-kv.wa)/fl*W,3);g.globalAlpha=1;}}
   // toetsen (met diepte)
   g.fillStyle=C.keyw;g.fillRect(0,rollH,W,kbH);
   const LET='C.D.EF.G.A.B',showL=$('keyLet').checked;
@@ -1598,7 +1607,7 @@ async function toggleLive(){
   }
   if(mode!=='idle')return;
   try{
-    setNotes([],'live',{beats:false});range={lo:36,hi:83};song.notes=[];
+    setNotes([],'live',{beats:false});setRangeP(36,83);song.notes=[];
     const m=await openMic({onFrame:(t,seg)=>{
       song.open=[];seg.st.forEach((s,i)=>{if(s&&s.on)song.open.push({p:PN.MIDI_LO+i,t0:s.t0,t1:t,h:PN.MIDI_LO+i<60?'L':'R'});});
       song.notes=seg.notes.map(n=>Object.assign({h:n.p<60?'L':'R'},n));song.dur=Math.max(8,t+1);follow(Math.max(0,t-view.span*0.3));
@@ -2132,7 +2141,7 @@ const ptrs=new Map();let pinch=null;
 function setZoomSmooth(v){v=Math.max(2,Math.min(12,v));view.span=v;const z=$('zoom');z.value=v;try{localStorage.setItem('pianonoten.zoom',String(v));}catch(_){}}
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'||e.pointerType==='pen'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
-    if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];pinch={d0:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,s0:view.span};drag=null;dragH=null;selTmp=null;cv.style.cursor='grab';draw();return;}
+    if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];{const r0=cv.getBoundingClientRect(),w0=kv.wb-kv.wa,mx=(p1.x+p2.x)/2-r0.left;pinch={d0:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,w0,cw:kv.wa+mx/L.W*w0};}drag=null;dragH=null;selTmp=null;cv.style.cursor='grab';draw();return;}
     if(ptrs.size>2)return;if(pinch&&ptrs.size===1)pinch=null;}
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(y>L.rollH){
@@ -2153,17 +2162,22 @@ cv.addEventListener('pointerdown',e=>{
   if(selMode&&x<60){const bs=barSecs()||2,t=view.head+(L.rollH-y)/L.pps,k=Math.floor(t/bs);
     if(k>=0&&Math.abs(y-(L.rollH-((k+.5)*bs-view.head)*L.pps))<=20){barTap(k);return;}}
   if(selMode){const t=snapT(view.head+(L.rollH-y)/L.pps);selTmp={a:t,b:t,from:t};cv.setPointerCapture(e.pointerId);draw();return;}
-  drag={y:e.clientY,play:false,look:mode==='play'};lookRet=false;if(mode==='play'){clearTimeout(seekT);seekT=0;seekPause();}if(mode==='idle'&&$('scrollSnd').checked){try{unlock();}catch(_){}}
+  drag={y:e.clientY,x:e.clientX,x0:e.clientX,y0:e.clientY,ax:null,play:false,look:mode==='play'};lookRet=false;if(mode==='play'){clearTimeout(seekT);seekT=0;seekPause();}if(mode==='idle'&&$('scrollSnd').checked){try{unlock();}catch(_){}}
   cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
 });
 cv.addEventListener('pointermove',e=>{
   if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
-    if(pinch&&ptrs.size>=2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;setZoomSmooth(pinch.s0*pinch.d0/d);draw();return;}
+    if(pinch&&ptrs.size>=2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;{const r0=cv.getBoundingClientRect(),mx=(p1.x+p2.x)/2-r0.left,nw=pinch.w0*pinch.d0/d;clampKv(pinch.cw-mx/L.W*nw,nw);}draw();return;}
     if(pinch)return;}
   if(dragH){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=Math.max(0,view.head+(L.rollH-y)/L.pps),bs=unitSecs();
     if(dragH.k==='a')loop.a=Math.max(0,Math.min(t,loop.b-bs));else loop.b=Math.min(song.dur,Math.max(t,loop.a+bs));draw();return;}
   if(selTmp){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=Math.max(0,view.head+(L.rollH-y)/L.pps);selTmp.a=Math.min(selTmp.from,t);selTmp.b=Math.max(selTmp.from,t);draw();return;}
-  if(!drag)return;const dy=e.clientY-drag.y;drag.y=e.clientY;const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head+dy/L.pps));if(!drag.fw)scrollSound(h0,view.head);syncScrub();draw();});
+  if(!drag)return;
+  if(drag.x!=null&&!drag.fw){
+    if(drag.ax==null){const mx=Math.abs(e.clientX-drag.x0),my=Math.abs(e.clientY-drag.y0);if(mx+my>8){const F=kbFull();drag.ax=(mx>my*1.3&&kv.wb-kv.wa<F.b-F.a-0.01)?'x':'y';}}
+    if(drag.ax==='x'){const w=kv.wb-kv.wa;clampKv(kv.wa-(e.clientX-drag.x)/L.W*w,w);drag.x=e.clientX;drag.y=e.clientY;draw();return;}
+  }
+  const dy=e.clientY-drag.y;drag.y=e.clientY;const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head+dy/L.pps));if(!drag.fw)scrollSound(h0,view.head);syncScrub();draw();});
 const endSel=()=>{if(!selTmp)return false;const s=selTmp;selTmp=null;selMode=false;
   const bs=unitSecs();let a=snapT(s.a),b=snapT(s.b);if(b<a+bs)b=a+bs;setLoop(a,b);toast('Herhalen: '+loopLabel(),false,3000);return true;};
 const fwResync=()=>{const F=fw;if(!F)return;F.scrolling=false;let k=F.groups.findIndex(g=>g.t>=view.head-0.02);if(k<0)k=F.groups.length-1;F.i=k;F.rem=new Set(F.groups[k].ps);F.done=false;};
@@ -2182,6 +2196,7 @@ setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting&&!seek
 let fwWheelT=0;
 cv.addEventListener('wheel',e=>{if(mode==='follow'&&fw){e.preventDefault();fw.scrolling=true;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));syncScrub();draw();clearTimeout(fwWheelT);fwWheelT=setTimeout(fwResync,350);return;}if(mode!=='idle'&&mode!=='play')return;e.preventDefault();const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));scrollSound(h0,view.head);if(mode==='play'){seekPause();clearTimeout(seekT);seekT=setTimeout(seekGo,450);}syncScrub();draw();},{passive:false});
 setInterval(()=>{const p=!!(pr||fw),el=$('toast');if(p){if(el.hidden){el.classList.remove('out');$('toastT').textContent='';el.hidden=false;}$('stopPrac').hidden=false;}else if(!el.hidden&&!$('toastT').textContent&&!el.classList.contains('out'))hideToast();},250);
+$('kbFit').addEventListener('click',()=>{kv={wa:autoKv.wa,wb:autoKv.wb};draw();});$('kb88').addEventListener('click',()=>{const F=kbFull();clampKv(F.a,F.b-F.a);draw();});
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
 setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice',d=busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popSnd').hidden&&$('popMet').hidden;if(d){const ae=document.activeElement;if(ae&&ae!==document.body&&$('uiTop').contains(ae)&&ae.tagName!=='INPUT')try{ae.blur();}catch(e){}}$('uiTop').classList.toggle('dim',d);},700);
@@ -2272,7 +2287,7 @@ renderPresets();applyTheme();
    {el:['menuBtn'],t:'Menu',x:'Pas hier kleuren en instellingen aan, zet Vivace op je beginscherm, start deze rondleiding of zoek naar updates.'},
    {el:['songTitle'],t:'Titel en nummer kiezen',x:'Hier zie je het huidige nummer. Tik erop om een ander nummer te kiezen of je eigen MIDI-bestand te uploaden.'},
    {el:['toStart','play','repBtn'],t:'Afspelen en doorlopend spelen',x:'Start of pauzeer het nummer. Ga terug naar het begin of speel het hele nummer doorlopend op repeat.'},
-   {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo om dit aan te passen. Zo kan je op je eigen tempo een moeilijk stuk rustig instuderen.'},
+   {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo om dit aan te passen. Zo kan je op je eigen tempo een moeilijk stuk rustig instuderen. Hier zoom je ook de noten in of uit.'},
    {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
    {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Sleep het begin- en eindpunt, wissen doe je met het kruisje.'},
    {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Tik erop voor de opties: doorlopend tikken, aftellen en laten pulseren. Onderaan stel je het volume in.'},
@@ -2280,7 +2295,7 @@ renderPresets();applyTheme();
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
    {el:['scrub'],rect:'roll',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
    {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. '},
-   {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om in of uit te zoomen: uit elkaar voor grotere noten, samen voor meer noten tegelijk.'},
+   {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om in te zoomen op een deel van het klavier. Sleep opzij om te schuiven. Knijp weer samen voor het hele klavier.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je welke noten er recht boven liggen. Uitzetten kan bij Instellingen.'},
    {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
    {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen zet je de lichtgloed boven noten, de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
@@ -2334,8 +2349,8 @@ renderPresets();applyTheme();
   function runRaf(init,frame){const t0=performance.now();demoUndo=init();const f=now=>{if(!root)return;frame(Math.max(0,now-t0));try{draw();}catch(e){}demoRaf=requestAnimationFrame(f);};demoRaf=requestAnimationFrame(f);}
   function rollBox(){const cv=$('roll').getBoundingClientRect();return {cv,rh:L.rollH,x:cv.left+cv.width*(innerWidth>=700?0.3:0.5)};}
   function demoAnim(kind){
-    if(kind==='pinch'){runRaf(()=>{const o=view.span,ov=$('zoom').value;return()=>{view.span=o;$('zoom').value=ov;};},t=>{
-      const c=t%5000,zz=0.5-0.5*Math.cos(c/5000*Math.PI*2),v=9.5-6.5*zz;view.span=v;$('zoom').value=v;
+    if(kind==='pinch'){runRaf(()=>{const o={wa:kv.wa,wb:kv.wb};return()=>{kv=o;};},t=>{
+      const c=t%5000,zz=0.5-0.5*Math.cos(c/5000*Math.PI*2),w0=autoKv.wb-autoKv.wa,w=Math.max(7,w0*(1-0.6*zz)),mid=(autoKv.wa+autoKv.wb)/2+w0*0.12*Math.sin(c/5000*Math.PI*2)*zz;clampKv(mid-w/2,w);
       const B=rollBox(),cx=B.x,cy=B.cv.top+B.rh*0.55,d=50+190*zz;handAt(cx-d/2*0.94,cy+d/2*0.34,1);hand2At(cx+d/2*0.94,cy-d/2*0.34,1);});}
     else if(kind==='loop'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp};loop=null;loopOn=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;try{updateLoopUI();}catch(e){}};},t=>{
       const c=t%6200,B=rollBox(),a=snapT(view.head+view.span*0.25),len=view.span*0.38,pps=L.pps,yOf=tt=>B.cv.top+B.rh-(tt-view.head)*pps;
