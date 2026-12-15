@@ -201,7 +201,8 @@ body.akb-open #menuPanel,body.akb-open #pracPanel{padding-bottom:calc(var(--akbH
 .helprow button span{font-size:22px;color:var(--muted)}
 #tour{position:fixed;inset:0;z-index:700;opacity:0;transition:opacity .35s ease}
 #tour.on{opacity:1}
-#tour .tspot{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:18px;box-shadow:0 0 0 100vmax rgba(5,7,10,.7);pointer-events:none}
+#tour .tspot{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:18px;pointer-events:none}
+#tour .tdim{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #tour .tspot::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--accent);opacity:0;animation:tpulse 1.8s ease-out infinite}
 #tour .tspot.has::after{opacity:1}
 #tour .tmark{position:fixed;left:0;top:0;width:0;height:0;box-sizing:border-box;border:3px solid var(--accent);border-radius:16px;pointer-events:none;opacity:0;transition:left .35s,top .35s,width .35s,height .35s,opacity .25s;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 22px 4px var(--accent);animation:tmk 1.3s ease-in-out infinite}
@@ -368,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 144</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 145</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2408,7 +2409,7 @@ renderPresets();applyTheme();
    {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Zet hier de metronoom, het aftellen of de visuele metronoom aan of uit. Liever enkel een visuele metronoom? Zet dan hier het volume van de metronoom op stil.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, en draai aan de knoppen voor het karakter van de klank.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
-   {el:['scrub'],rect:'all',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
+   {el:['scrub'],rect:'roll',demo:'scrub',t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
    {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. '},
    {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om de noten groter of kleiner te maken: uit elkaar voor grotere noten, samen voor meer noten tegelijk.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je welke noten er recht boven liggen. Uitzetten kan bij Instellingen.'},
@@ -2430,7 +2431,9 @@ renderPresets();applyTheme();
   let cur=null,tg=null,raf=0,lastT=0;
   function natH(cd){const h=cd.style.height;cd.style.height='auto';const v=cd.offsetHeight;cd.style.height=h;return v;}
   function spotTarget(s){const r=rectFor(s),vw=innerWidth,vh=innerHeight;
-    return r?{r,l:r.l,t:r.t,w:r.r-r.l,h:r.b-r.t}:{r:null,l:vw/2,t:vh/2,w:0,h:0};}
+    if(!r)return {r:null,l:vw/2,t:vh/2,w:0,h:0,l2:vw/2,t2:vh/2,w2:0,h2:0};
+    const m=(s.el&&s.rect)?rectFor({el:s.el}):r,x=(s.el&&s.rect)?rectFor({rect:s.rect}):null;
+    return x?{r,l:m.l,t:m.t,w:m.r-m.l,h:m.b-m.t,l2:x.l,t2:x.t,w2:x.r-x.l,h2:x.b-x.t}:{r,l:m.l,t:m.t,w:m.r-m.l,h:m.b-m.t,l2:(m.l+m.r)/2,t2:(m.t+m.b)/2,w2:0,h2:0};}
   function cardTarget(sp,ch,st){const cd=root.querySelector('.tcard'),cw=cd.offsetWidth,vw=innerWidth,vh=innerHeight,r=sp.r;let x,y;
     if(st&&['pinch','kbpinch','kb3d','loop','scrub','scroll','hands','pulse','beam'].includes(st.demo)){const wide=vw>=700;x=wide?(st.demo==='beam'?14:vw-cw-14):(vw-cw)/2;y=wide?(vh-ch)/2:(['beam','kb3d','kbpinch'].includes(st.demo)?Math.max(12,$('uiTop').getBoundingClientRect().bottom+8):vh-ch-12);}
     else if(!r){x=(vw-cw)/2;y=(vh-ch)/2;}
@@ -2439,17 +2442,17 @@ renderPresets();applyTheme();
       else if((r.t+r.b)/2<vh/2)y=r.b+16;else y=r.t-16-ch;}
     return {x:Math.max(12,Math.min(vw-cw-12,x)),y:Math.max(12,Math.min(vh-ch-12,y)),ch};}
   function apply(){const sp=root.querySelector('.tspot'),cd=root.querySelector('.tcard');
+    {const h1=root.querySelector('.h1'),h2=root.querySelector('.h2');if(h1){h1.setAttribute('x',cur.l);h1.setAttribute('y',cur.t);h1.setAttribute('width',Math.max(0,cur.w));h1.setAttribute('height',Math.max(0,cur.h));h2.setAttribute('x',cur.l2);h2.setAttribute('y',cur.t2);h2.setAttribute('width',Math.max(0,cur.w2));h2.setAttribute('height',Math.max(0,cur.h2));}}
     sp.style.left=cur.l+'px';sp.style.top=cur.t+'px';sp.style.width=Math.max(0,cur.w)+'px';sp.style.height=Math.max(0,cur.h)+'px';
     cd.style.height=cur.ch+'px';cd.style.transform='translate3d('+cur.x.toFixed(1)+'px,'+cur.y.toFixed(1)+'px,0)';}
   function tick(t){raf=0;if(!root||!tg)return;const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;
     const k=1-Math.exp(-dt*6.5);let moving=false;
-    for(const key of ['l','t','w','h','x','y','ch']){const d=tg[key]-cur[key];if(Math.abs(d)>.3){cur[key]+=d*k;moving=true;}else cur[key]=tg[key];}
+    for(const key of ['l','t','w','h','l2','t2','w2','h2','x','y','ch']){const d=tg[key]-cur[key];if(Math.abs(d)>.3){cur[key]+=d*k;moving=true;}else cur[key]=tg[key];}
     apply();if(moving)raf=requestAnimationFrame(tick);}
   function kick(){if(!raf){lastT=performance.now();raf=requestAnimationFrame(tick);}}
-  function setMark(s){const m=root&&root.querySelector('.tmark');if(!m)return;const r=(s.el&&s.rect)?rectFor({el:s.el}):null;
-    if(r){m.style.left=r.l+'px';m.style.top=r.t+'px';m.style.width=(r.r-r.l)+'px';m.style.height=(r.b-r.t)+'px';m.style.opacity=1;}else m.style.opacity=0;}
+  function setMark(s){const m=root&&root.querySelector('.tmark');if(m)m.style.opacity=0;}
   function setSpot(s,snap){setMark(s);const sp=spotTarget(s);root.querySelector('.tspot').classList.toggle('has',!!sp.r);
-    tg=Object.assign(tg||{x:0,y:0,ch:0},{l:sp.l,t:sp.t,w:sp.w,h:sp.h,r:sp.r});
+    tg=Object.assign(tg||{x:0,y:0,ch:0},{l:sp.l,t:sp.t,w:sp.w,h:sp.h,l2:sp.l2,t2:sp.t2,w2:sp.w2,h2:sp.h2,r:sp.r});
     if(!cur)cur=Object.assign({},tg);if(snap)Object.assign(cur,tg);kick();}
   function setCard(s,snap){const cd=root.querySelector('.tcard'),ch=natH(cd),c=cardTarget(spotTarget(s),ch,s);
     Object.assign(tg,{x:c.x,y:c.y,ch:c.ch});if(snap||cur.ch===0)Object.assign(cur,{x:c.x,y:c.y,ch:c.ch});kick();}
@@ -2468,7 +2471,7 @@ renderPresets();applyTheme();
     if(kind==='pinch'){runRaf(()=>{const o=view.span,ov=$('zoom').value;return()=>{view.span=o;$('zoom').value=ov;};},t=>{
       const c=t%5000,zz=0.5-0.5*Math.cos(c/5000*Math.PI*2),v=9.5-6.5*zz;view.span=v;$('zoom').value=v;
       const B=rollBox(),cx=B.x,cy=B.cv.top+B.rh*0.55,d=50+190*zz;handAt(cx-d/2*0.94,cy+d/2*0.34,1);hand2At(cx+d/2*0.94,cy-d/2*0.34,1);});}
-    else if(kind==='kb3d'){runRaf(()=>{const o=kb3d,ol=$('keyLet').checked;return()=>{kb3d=o;$('keyLet').checked=ol;draw();};},t=>{const c=t%9500;kb3d=c>=2500&&c<7000;$('keyLet').checked=c>=4800&&c<8200;});}
+    else if(kind==='kb3d'){runRaf(()=>{const o=kb3d,ol=$('keyLet').checked;return()=>{kb3d=o;$('keyLet').checked=ol;draw();};},t=>{const c=t%6800;kb3d=c>=1900&&c<5600;$('keyLet').checked=(c>=600&&c<1500)||(c>=3300&&c<4300);});}
     else if(kind==='kbpinch'){runRaf(()=>{const o={wa:kv.wa,wb:kv.wb};return()=>{kv=o;};},t=>{
       // 1) uit elkaar: inzoomen, 2) twee vingers samen schuiven, 3) naar elkaar: uitzoomen
       const c=t%11000,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
@@ -2518,8 +2521,8 @@ renderPresets();applyTheme();
     setSpot(steps[n]);
     setTimeout(()=>{i=n;fill();setCard(steps[n]);
       setTimeout(()=>{b.classList.remove('swap');busy=0;},220);},200);}
-  function close(){demo(null);restoreSong();if(prevKb){kbAuto=prevKb.auto;akT=null;akLast=0;akWide=0;if(!kbAuto)kv=prevKb.kv;prevKb=null;try{draw();}catch(e){}}if(!root)return;const r=root;root=null;cancelAnimationFrame(raf);raf=0;cur=tg=null;r.classList.remove('on');removeEventListener('resize',onR);removeEventListener('keydown',onK,true);setTimeout(()=>r.remove(),400);}
-  const onR=()=>{if(root)place(false);};
+  function close(){demo(null);restoreSong();if(prevKb){kbAuto=prevKb.auto;akT=null;akLast=0;akWide=0;if(!kbAuto)kv=prevKb.kv;prevKb=null;try{draw();}catch(e){}}if(!root)return;const r=root;root=null;cancelAnimationFrame(raf);raf=0;cur=tg=null;r.classList.remove('on');removeEventListener('resize',onR);removeEventListener('orientationchange',onR);removeEventListener('keydown',onK,true);setTimeout(()=>r.remove(),400);}
+  const onR=()=>{if(!root)return;place(true);[250,700].forEach(d=>setTimeout(()=>{if(root)place(true);},d));};
   const onK=e=>{if(!root)return;if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();go(i+1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1);}};
   let prevSong=null,prevKb=null;
   function loadTourSong(){try{const ix=DEFAULTS.findIndex(d=>/^Experience/.test(d.name));if(ix<0)return;const ex=dispName('def:'+DEFAULTS[ix].name,DEFAULTS[ix].name);
@@ -2534,14 +2537,14 @@ renderPresets();applyTheme();
     prevKb={kv:{wa:kv.wa,wb:kv.wb},auto:kbAuto};kbAuto=false;akT=null;kv={wa:autoKv.wa,wb:autoKv.wb};try{draw();}catch(e){}
     steps=STEPS.filter(s=>s.el?s.el.some(id=>{const e=$(id);if(!e)return false;const b=e.getBoundingClientRect();return b.width&&b.height;}):true);
     i=0;root=document.createElement('div');root.id='tour';root.setAttribute('role','dialog');root.setAttribute('aria-label','Rondleiding');
-    root.innerHTML='<div class="tspot"></div><div class="tmark"></div><div class="tcard"><button class="tx" type="button" aria-label="Rondleiding sluiten">×</button><div class="tbody"><h3></h3><p></p></div><div class="tdots"></div><div class="trow"><button class="tprev" type="button">Terug</button><button class="tnext pri" type="button">Volgende</button></div></div>';
+    root.innerHTML='<svg class="tdim" aria-hidden="true"><defs><mask id="tdm" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect x="0" y="0" width="100%" height="100%" fill="#fff"/><rect class="h1" rx="18" fill="#000" width="0" height="0"/><rect class="h2" rx="18" fill="#000" width="0" height="0"/></mask></defs><rect x="0" y="0" width="100%" height="100%" fill="rgba(5,7,10,.7)" mask="url(#tdm)"/></svg><div class="tspot"></div><div class="tmark"></div><div class="tcard"><button class="tx" type="button" aria-label="Rondleiding sluiten">×</button><div class="tbody"><h3></h3><p></p></div><div class="tdots"></div><div class="trow"><button class="tprev" type="button">Terug</button><button class="tnext pri" type="button">Volgende</button></div></div>';
     document.body.appendChild(root);
     root.querySelector('.tx').addEventListener('click',close);
     root.querySelector('.tprev').addEventListener('click',()=>go(i-1));
     root.querySelector('.tnext').addEventListener('click',()=>go(i+1));
     root.addEventListener('pointerdown',e=>{e.stopPropagation();});
     root.querySelector('.tdots').innerHTML=steps.map(()=>'<i></i>').join('')+'<span class="tcnt"></span>';cur=tg=null;fill();place(true);void root.offsetWidth;root.classList.add('on');
-    addEventListener('resize',onR);addEventListener('keydown',onK,true);}
+    addEventListener('resize',onR);addEventListener('orientationchange',onR);addEventListener('keydown',onK,true);}
   $('helpBtn').addEventListener('click',()=>{try{closePanels();}catch(e){}setTimeout(start,380);});
   window.__tour={start,close,get open(){return !!root;},get step(){return i;},get steps(){return steps.length;},next:()=>go(i+1)};
 })();
