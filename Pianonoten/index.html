@@ -142,9 +142,10 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .pop label.pl{font-size:14px}.pop label.pl b{font-size:16px}
 .pop .seg button{height:44px;min-height:44px;border-radius:22px;font-size:15px}
 #kbTiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button.kbt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 6px;border-radius:14px;border:2px solid var(--line,rgba(255,255,255,.18));background:rgba(127,127,127,.12);color:inherit;font:600 13px Inter,sans-serif;min-height:0;height:auto;width:auto;cursor:pointer}
-.kbt svg{width:100%;height:auto;border-radius:8px;background:#17120f;display:block}
-.kbt.on{border-color:var(--accent);background:rgba(127,127,127,.2)}
+#kbTiles .kbt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0!important;border:none!important;border-radius:0!important;background:none!important;color:inherit;font:600 13px Inter,sans-serif;min-height:0;height:auto;width:auto;cursor:pointer;box-shadow:none!important}
+#kbTiles .kbt svg{width:100%;height:auto;border-radius:12px;background:#17120f;display:block;box-sizing:border-box;border:3px solid transparent;padding:2px}
+#kbTiles .kbt.on svg{border-color:var(--accent)}
+#kbTiles .kbt.on span{color:var(--accent)}
 #popMet{width:min(340px,94vw);padding:14px 16px}
 #popSnd{width:min(430px,94vw);padding:14px 16px;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .sndh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.sndh b{flex:1;font-size:15px}
@@ -342,7 +343,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 131</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 133</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -492,6 +493,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <label class="tg"><input type="checkbox" id="beamCb" checked><span>Lichtstraal boven gespeelde noten</span></label>
     <label class="tg"><input type="checkbox" id="keyLet"><span>Letters op de toetsen</span></label>
     <div style="margin-top:10px"><div style="font-size:13px;opacity:.7;margin-bottom:6px">Klavier</div><div class="kbtiles" id="kbTiles"><button type="button" class="kbt" data-v="2d" aria-pressed="false"><svg viewBox="0 0 100 56" aria-hidden="true"><rect x="6" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="20" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="34" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="48" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="62" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="76" y="6" width="13" height="44" rx="1.5" fill="#eceff3"/><rect x="14" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="28" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="56" y="6" width="8" height="27" rx="1" fill="#1b1d22"/><rect x="70" y="6" width="8" height="27" rx="1" fill="#1b1d22"/></svg><span>2D</span></button><button type="button" class="kbt" data-v="3d" aria-pressed="false"><svg viewBox="0 0 100 56" aria-hidden="true"><polygon points="7.0,6 19.5,6 12.4,40 -3.0,40" fill="#eceff3"/><polygon points="-3.0,40 12.4,40 10.4,50 -5.9,50" fill="#9aa0aa" opacity=".55"/><polygon points="21.0,6 33.5,6 29.7,40 14.3,40" fill="#eceff3"/><polygon points="14.3,40 29.7,40 28.6,50 12.3,50" fill="#9aa0aa" opacity=".55"/><polygon points="35.0,6 47.5,6 46.9,44 31.1,44" fill="#e6ae3c"/><polygon points="31.1,44 46.9,44 46.8,50 30.5,50" fill="#b9822a" opacity=".55"/><polygon points="49.0,6 61.5,6 64.2,40 48.8,40" fill="#eceff3"/><polygon points="48.8,40 64.2,40 65.0,50 48.7,50" fill="#9aa0aa" opacity=".55"/><polygon points="63.0,6 75.5,6 81.4,40 66.0,40" fill="#eceff3"/><polygon points="66.0,40 81.4,40 83.2,50 66.9,50" fill="#9aa0aa" opacity=".55"/><polygon points="77.0,6 89.5,6 98.7,40 83.3,40" fill="#eceff3"/><polygon points="83.3,40 98.7,40 101.3,50 85.1,50" fill="#9aa0aa" opacity=".55"/><polygon points="13.5,6 21.5,6 16.6,31 7.3,31" fill="#1b1d22"/><polygon points="7.3,31 16.6,31 16.1,34 6.5,34" fill="#4a4e57"/><polygon points="27.5,6 35.5,6 33.0,31 23.7,31" fill="#1b1d22"/><polygon points="23.7,31 33.0,31 32.7,34 23.2,34" fill="#4a4e57"/><polygon points="55.5,6 63.5,6 65.8,31 56.4,31" fill="#1b1d22"/><polygon points="56.4,31 65.8,31 66.1,34 56.5,34" fill="#4a4e57"/><polygon points="69.5,6 77.5,6 82.2,31 72.8,31" fill="#1b1d22"/><polygon points="72.8,31 82.2,31 82.8,34 73.2,34" fill="#4a4e57"/></svg><span>3D</span></button></div></div>
+    <label class="tg"><input type="checkbox" id="kbAuto"><span>Auto-klavier (zoomt rustig mee)</span></label>
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px"><button type="button" id="kbFit" class="linkbtn">Klavier passend bij het nummer</button><button type="button" id="kb88" class="linkbtn">Alle 88 toetsen</button></div>
     <input type="checkbox" id="keepAwake" checked hidden>
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
@@ -978,7 +980,7 @@ const wIdx=p=>Math.floor((p-12)/12)*7+WB[(((p-12)%12)+12)%12];
 const kbFull=()=>({a:Math.min(5,autoKv.wa),b:Math.max(57,autoKv.wb)});   // alle 88 toetsen: A0 t/m C8
 function clampKv(wa,w){const F=kbFull();w=Math.max(7,Math.min(F.b-F.a,w));wa=Math.max(F.a,Math.min(F.b-w,wa));kv={wa,wb:wa+w};}
 function syncRange(){range={lo:Math.max(12,12+Math.floor(kv.wa/7)*12),hi:Math.min(119,12+Math.ceil(kv.wb/7)*12-1)};}
-function setRangeP(lo,hi){autoKv={wa:wIdx(lo),wb:wIdx(hi)+1};kv={wa:autoKv.wa,wb:autoKv.wb};syncRange();}
+function setRangeP(lo,hi){autoKv={wa:wIdx(lo),wb:wIdx(hi)+1};kv={wa:autoKv.wa,wb:autoKv.wb};syncRange();try{akT=null;akLast=0;akWide=0;}catch(e){}}
 window.__kv=()=>({kv,autoKv,range});
 let mode='idle';           // idle | play | live | count | practice
 let practice=null;
@@ -1050,6 +1052,33 @@ const _rcv=document.createElement('canvas');_rcv.width=_rcv.height=1;const _rcx=
 function rgbOf(c){if(_rc[c])return _rc[c];_rcx.clearRect(0,0,1,1);_rcx.fillStyle=c;_rcx.fillRect(0,0,1,1);const d=_rcx.getImageData(0,0,1,1).data;return _rc[c]=d[0]+','+d[1]+','+d[2];}
 let beamOn=true;try{beamOn=localStorage.getItem('pianonoten.beam')!=='0';}catch(e){}
 let _reC=null;function repEnd(){const a=song.notes;if(_reC&&_reC.a===a&&_reC.n===a.length)return _reC.e;let e=0;for(const n of a)if(n.t1>e)e=n.t1;_reC={a,n:a.length,e};return e;}
+let kbAuto=false;try{kbAuto=localStorage.getItem('pianonoten.kbauto')==='1';}catch(e){}
+let akT=null,akLast=0,akWide=0,akTick=0,akRaf=0;
+function kbAutoOff(){if(!kbAuto)return;kbAuto=false;akT=null;try{localStorage.setItem('pianonoten.kbauto','0');}catch(_){}const c=$('kbAuto');if(c)c.checked=false;}
+function autoKbTick(){
+  if(!kbAuto||!song.notes.length)return;
+  const now=performance.now(),dt=Math.min(100,akTick?now-akTick:16);akTick=now;
+  const LA=Math.max(1.5,view.span*0.5),t0=view.head-0.3,t1=view.head+LA;
+  let lo=1e9,hi=-1e9;
+  for(const n of song.notes){if(n.t0>t1)break;if(n.t1<t0||hmode(n)==='hide')continue;
+    const w=wIdx(n.p),b=BLACK.includes((((n.p-12)%12)+12)%12);if(w<lo)lo=w;const h=w+(b?2:1);if(h>hi)hi=h;}
+  const F=kbFull(),fitW=w=>Math.max(15,Math.min(F.b-F.a,w));
+  const mk=(a,b)=>{const w=fitW(b-a+3),c=(a+b)/2;let wa=c-w/2;wa=Math.max(F.a,Math.min(F.b-w,wa));return{wa,wb:wa+w};};
+  if(!akT)akT={wa:kv.wa,wb:kv.wb};
+  if(hi>lo){
+    const cand=mk(lo,hi),cw=akT.wb-akT.wa;
+    const covers=lo>=akT.wa+0.4&&hi<=akT.wb-0.4;
+    const tooWide=cw>(hi-lo+3)*1.5+4;
+    if(!covers){if(now-akLast>1200||!akLast){const ex=mk(lo-1,hi+1);akT=ex;akLast=now;akWide=0;}}
+    else if(tooWide){if(!akWide)akWide=now;if(now-akWide>2000&&now-akLast>4000){akT=cand;akLast=now;akWide=0;}}
+    else akWide=0;
+  }
+  const k=1-Math.exp(-dt/500);let busy=false;
+  const na=kv.wa+(akT.wa-kv.wa)*k,nb=kv.wb+(akT.wb-kv.wb)*k;
+  if(Math.abs(akT.wa-kv.wa)>0.02||Math.abs(akT.wb-kv.wb)>0.02){kv={wa:na,wb:nb};busy=true;}else if(kv.wa!==akT.wa||kv.wb!==akT.wb)kv={wa:akT.wa,wb:akT.wb};
+  if(busy&&!akRaf)akRaf=requestAnimationFrame(()=>{akRaf=0;draw();});
+}
+window.__ak=()=>({on:kbAuto,t:akT});
 let kb3d=false;try{kb3d=localStorage.getItem('pianonoten.kb3d')==='1';}catch(e){}
 const kpress=new Map();let kpLast=0,kpRaf=0;
 function draw3dKeys(g,gm,W,rollH,kbH,litOf,showL,now){
@@ -1095,7 +1124,7 @@ function draw(){
   const W=cv.clientWidth,H=cv.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(3.2e6/Math.max(1,W*H)));dpr=Math.max(1,dpr);
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
   g.setTransform(dpr,0,0,dpr,0,0);
-  const kbH=kb3d?Math.max(96,Math.min(250,W*0.24)):Math.max(84,Math.min(220,W*0.2)),rollH=H-kbH,pps=rollH/view.span,gm=(syncRange(),keyGeom(W));
+  const kbH=kb3d?Math.max(96,Math.min(250,W*0.24)):Math.max(84,Math.min(220,W*0.2)),rollH=H-kbH,pps=rollH/view.span,gm=(autoKbTick(),syncRange(),keyGeom(W));
   L={W,H,kbH,rollH,pps,gm};
   const Y=t=>rollH-(t-view.head)*pps, now=performance.now();
   g.fillStyle=C.roll;g.fillRect(0,0,W,rollH);
@@ -2215,7 +2244,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
-    if(pinch&&ptrs.size>=2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;if(pinch.kb){const r0=cv.getBoundingClientRect(),mx=(p1.x+p2.x)/2-r0.left,nw=pinch.w0*pinch.d0/d;clampKv(pinch.cw-mx/L.W*nw,nw);}else setZoomSmooth(pinch.s0*pinch.d0/d);draw();return;}
+    if(pinch&&ptrs.size>=2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1;if(pinch.kb){kbAutoOff();const r0=cv.getBoundingClientRect(),mx=(p1.x+p2.x)/2-r0.left,nw=pinch.w0*pinch.d0/d;clampKv(pinch.cw-mx/L.W*nw,nw);}else setZoomSmooth(pinch.s0*pinch.d0/d);draw();return;}
     if(pinch)return;}
   if(dragH){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=Math.max(0,view.head+(L.rollH-y)/L.pps),bs=unitSecs();
     if(dragH.k==='a')loop.a=Math.max(0,Math.min(t,loop.b-bs));else loop.b=Math.min(song.dur,Math.max(t,loop.a+bs));draw();return;}
@@ -2243,7 +2272,8 @@ cv.addEventListener('wheel',e=>{if(mode==='follow'&&fw){e.preventDefault();fw.sc
 setInterval(()=>{const p=!!(pr||fw),el=$('toast');if(p){if(el.hidden){el.classList.remove('out');$('toastT').textContent='';el.hidden=false;}$('stopPrac').hidden=false;}else if(!el.hidden&&!$('toastT').textContent&&!el.classList.contains('out'))hideToast();},250);
 const kbSync=()=>document.querySelectorAll('.kbt').forEach(b=>{const on=(b.dataset.v==='3d')===kb3d;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});kbSync();
 document.querySelectorAll('.kbt').forEach(b=>b.addEventListener('click',()=>{kb3d=b.dataset.v==='3d';try{localStorage.setItem('pianonoten.kb3d',kb3d?'1':'0');}catch(_){}kbSync();draw();}));
-$('kbFit').addEventListener('click',()=>{kv={wa:autoKv.wa,wb:autoKv.wb};draw();});$('kb88').addEventListener('click',()=>{const F=kbFull();clampKv(F.a,F.b-F.a);draw();});
+$('kbAuto').checked=kbAuto;$('kbAuto').addEventListener('change',e=>{kbAuto=e.target.checked;akT=null;akLast=0;akWide=0;try{localStorage.setItem('pianonoten.kbauto',kbAuto?'1':'0');}catch(_){}draw();});
+$('kbFit').addEventListener('click',()=>{kbAutoOff();kv={wa:autoKv.wa,wb:autoKv.wb};draw();});$('kb88').addEventListener('click',()=>{kbAutoOff();const F=kbFull();clampKv(F.a,F.b-F.a);draw();});
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
 setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice',d=busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popSnd').hidden&&$('popMet').hidden;if(d){const ae=document.activeElement;if(ae&&ae!==document.body&&$('uiTop').contains(ae)&&ae.tagName!=='INPUT')try{ae.blur();}catch(e){}}$('uiTop').classList.toggle('dim',d);},700);
@@ -2324,7 +2354,7 @@ renderPresets();applyTheme();
 (function(){const b=$('resetApp');let armed=0,t=0;
   b.addEventListener('click',()=>{
     if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
-    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','repall','kb3d','mono','engine','insthint','beam','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','repall','kb3d','kbauto','mono','engine','insthint','beam','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
     try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
     location.reload();});})();
 /* rondleiding */
@@ -2344,7 +2374,7 @@ renderPresets();applyTheme();
    {rect:'roll',demo:'scroll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan. '},
    {rect:'roll',demo:'pinch',t:'Zoomen',x:'Knijp met twee vingers op de pianorol om de noten groter of kleiner te maken: uit elkaar voor grotere noten, samen voor meer noten tegelijk.'},
    {rect:'roll',demo:'beam',t:'Lichtstraal boven noten',x:'Een noot die klinkt geeft een zachte lichtgloed omhoog over de rol. Zo zie je welke noten er recht boven liggen. Uitzetten kan bij Instellingen.'},
-   {rect:'keys',demo:'kbpinch',t:'Klavier zoomen',x:'Knijp met twee vingers op het klavier om minder of meer toetsen te tonen. Schuif met twee vingers om naar links of rechts te gaan.'},
+   {rect:'keys',demo:'kbpinch',t:'Klavier zoomen',x:'Knijp met twee vingers op het klavier om minder of meer toetsen te tonen. Schuif met twee vingers om naar links of rechts te gaan. Of zet Auto-klavier aan bij Instellingen.'},
    {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
    {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s. Onder Instellingen kies je een 2D- of 3D-klavier, zet je de lichtgloed boven noten en de notennamen aan of uit, en vind je de reset. Onder Info staat de versie. Veel plezier met Vivace!'}
   ];
