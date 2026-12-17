@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 149</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 150</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1831,7 +1831,7 @@ function addPlayed(p,t,a){
   flash[p]={until:performance.now()+260,color:ok?C.ok:C.bad};
 }
 /* ---------- wachten op jouw noot ---------- */
-function markHeard(seg){try{window.__act&&seg.st.some(x=>x&&x.on)&&window.__act();}catch(e){}const t=performance.now()+220;seg.st.forEach((s,i)=>{if(s&&s.on)heard.set(PN.MIDI_LO+i,t);});}
+let _hN=[];function markHeard(seg){try{if(window.__act&&seg.st.some(x=>x&&x.on)){const n=performance.now();_hN=_hN.filter(t=>n-t<6000);_hN.push(n);if(_hN.length>=4)window.__act();}}catch(e){}const t=performance.now()+220;seg.st.forEach((s,i)=>{if(s&&s.on)heard.set(PN.MIDI_LO+i,t);});}
 function fwGroups(start,lp){
   const ns=song.notes.filter(n=>hmode(n)==='on'&&n.t0>=start-0.01&&(!lp||n.t0<lp.b-0.01)).sort((a,b)=>a.t0-b.t0),g=[];
   for(const n of ns){const l=g[g.length-1];if(l&&n.t0-l.t<0.05){l.ps.add(n.p);l.ns.push(n);}else g.push({t:n.t0,ps:new Set([n.p]),ns:[n]});}
@@ -2746,7 +2746,11 @@ syncChips();
   const W=$('idleW'),WS=$('idleS');let idle=performance.now(),released=false;
   function act(){idle=performance.now();if(!W.hidden)W.hidden=true;if(released){released=false;acquire();}}
   window.__act=act;window.__idleMs=(ms)=>{idle=performance.now()-ms;};
-  ['pointerdown','pointerup','pointermove','keydown','touchstart','touchmove','touchend','click','wheel','scroll'].forEach(ev=>addEventListener(ev,()=>{act();if(!lock)acquire();},{passive:true,capture:true}));
+  ['pointerdown','pointerup','pointermove','keydown','touchstart','touchmove','touchend','click','wheel'].forEach(ev=>addEventListener(ev,e=>{
+    // alleen echte aanrakingen tellen: geen scripts, geen zwevende pointer zonder aanraking
+    if(e.isTrusted===false)return;
+    if(ev==='pointermove'&&e.pointerType!=='mouse'&&!e.buttons)return;
+    act();if(!lock)acquire();},{passive:true,capture:true}));
   setInterval(()=>{
     if(!cb.checked||released||document.hidden)return;
     const d=performance.now()-idle;
@@ -2754,7 +2758,7 @@ syncChips();
     else if(d>=570000){W.hidden=false;WS.textContent='Anders mag het scherm zo uitgaan.';}
   },1000);
   cb.addEventListener('change',()=>{try{localStorage.setItem('pianonoten.awake',cb.checked?'1':'0');}catch(e){}cb.checked?acquire():drop();});
-  const back=()=>{if(document.hidden)return;act();acquire();let n=0;const r=setInterval(()=>{if(lock||released||++n>20)clearInterval(r);else acquire();},1500);};
+  const back=(e)=>{if(document.hidden)return;if(!(e&&e.type==='focus'&&released))act();acquire();let n=0;const r=setInterval(()=>{if(lock||released||++n>20)clearInterval(r);else acquire();},1500);};
   document.addEventListener('visibilitychange',back);
   addEventListener('pageshow',back);addEventListener('focus',back);
   document.addEventListener('pointerdown',acquire,{passive:true});   // sommige browsers eisen een tik
