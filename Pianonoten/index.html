@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 160</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 161</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1016,13 +1016,14 @@ const kbFull=()=>({a:Math.min(5,autoKv.wa),b:Math.max(57,autoKv.wb)});   // alle
 function clampKv(wa,w){const F=kbFull();w=Math.max(7,Math.min(F.b-F.a,w));wa=Math.max(F.a,Math.min(F.b-w,wa));kv={wa,wb:wa+w};}
 function syncRange(){range={lo:Math.max(12,12+Math.floor(kv.wa/7)*12),hi:Math.min(119,12+Math.ceil(kv.wb/7)*12-1)};}
 function setRangeP(lo,hi){autoKv={wa:wIdx(lo),wb:wIdx(hi)+1};kv={wa:autoKv.wa,wb:autoKv.wb};syncRange();try{akT=null;akLast=0;akWide=0;}catch(e){}}
-window.__kv=()=>({kv,autoKv,range});window.__ktShot=v=>{kb3d=true;kt=v;draw();return cv.toDataURL('image/png');};window.__setKv=(a,w)=>{clampKv(a,w);draw();};window.__setLoop=(a,b,on)=>{loop=a==null?null:{a,b};loopOn=!!on;draw();};
+window.__kv=()=>({kv,autoKv,range});window.__ktShot=v=>{kb3d=true;kt=v;draw();return cv.toDataURL('image/png');};window.__setKv=(a,w)=>{clampKv(a,w);draw();};window.__setWrap=v=>{loopWrap=!!v;draw();};window.__setLoop=(a,b,on)=>{loop=a==null?null:{a,b};loopOn=!!on;draw();};
 let mode='idle';           // idle | play | live | count | practice
 let practice=null;
 const flash={};
 const handMode={L:'on',R:'on'};
 const handOf=n=>(n.h==='L'||(!n.h&&n.p<60))?'L':'R';
 const hmode=n=>handMode[handOf(n)];
+let lwV=0,lwLast=0,lwRaf=0;let loopWrap=false;try{loopWrap=localStorage.getItem('pianonoten.loopwrap')==='1';}catch(e){}
 let loop=null,loopOn=false,selMode=false,selTmp=null,selTap=null,dragH=null;            // pitch -> {until,color}
 
 function setRange(notes){
@@ -1265,7 +1266,7 @@ function draw(){
     if(yb>=-30&&yb<=rollH){pill(8,yb-31,74,28,'Einde',C.accent,C['accent-ink']);L.hit.b={x:8,y:yb-31,w:74,h:28};}
     g.globalAlpha=1;
     if(yb<rollH&&ya>0){
-      const cy=Math.min(rollH-26,Math.max(96,yb+30)),lab=(loopOn?'':'uit · ')+loopLabel();
+      const cy=Math.min(rollH-26,Math.max(96,yb+30)),lab=(loopOn?'':'uit · ')+((loopWrap&&loopOn)?'↻ ':'')+loopLabel();
       g.font='600 12px Inter, sans-serif';const tw=g.measureText(lab).width+22;
       pill(W-60-tw,cy-14,tw,28,lab,C.surface,C.ink,C.accent);
       g.beginPath();g.arc(W-30,cy,16,0,7);g.fillStyle=C.surface;g.fill();g.strokeStyle=C.accent;g.lineWidth=1.5;g.stroke();
@@ -1283,10 +1284,26 @@ function draw(){
       g.font=(on?'700 34px':'600 22px')+' "Space Grotesk", Inter, sans-serif';g.fillStyle=C.accent;g.globalAlpha=on?1:0.5;g.fillText(String(k+1),W/2,cy);}
     g.globalAlpha=1;g.font='600 12px Inter, sans-serif';g.fillStyle=C.muted;g.fillText('Aftellen',W/2,Math.max(14,yT+16));g.textAlign='left';
   }
+  const wrapTgt=(loopWrap&&loopOn&&loop&&!selMode&&!selTmp&&loop.b>loop.a)?1:0;
+  {const nt=performance.now(),dtw=Math.min(64,lwLast?nt-lwLast:16);lwLast=nt;
+   if(Math.abs(wrapTgt-lwV)>0.002){lwV+=(wrapTgt-lwV)*(1-Math.exp(-dtw/150));if(!lwRaf)lwRaf=requestAnimationFrame(()=>{lwRaf=0;draw();});}else{lwV=wrapTgt;lwLast=0;}}
+  const wrapOn=lwV>0.002&&loop&&loop.b>loop.a;
   for(const n of song.notes.concat(song.open)){
     const hm=hmode(n);if(hm==='hide')continue;
+    const fadeOut=wrapOn&&n.t0>=loop.b-0.001;if(fadeOut&&lwV>0.995)continue;
     const ph=(mode==='play'&&pl&&pl.curT!=null)?pl.curT:view.head;if(hm==='on'&&n.t0<=ph+0.001&&n.t1>=ph)active.set(n.p,col(n));
-    noteBar(n,col(n),hm==='mute'?0.38:0.92,false,hm==='on');
+    noteBar(n,col(n),(hm==='mute'?0.38:0.92)*(fadeOut?(1-lwV):1),false,hm==='on'&&!fadeOut);
+  }
+  if(wrapOn){
+    // rol herhaalt het gekozen stuk: na het einde valt het begin gewoon opnieuw
+    const len=loop.b-loop.a,top=view.head+view.span+0.5;
+    for(let k=1;loop.b+(k-1)*len<top&&k<60;k++){
+      const yl=Y(loop.b+(k-1)*len);
+      if(k>1&&yl>=-4&&yl<=rollH+4){g.fillStyle=C.accent;g.globalAlpha=.55*lwV;g.fillRect(0,yl-1,W,2);g.globalAlpha=1;}
+      for(const n of song.notes){if(n.t0<loop.a-0.001)continue;if(n.t0>=loop.b-0.001)break;const hm=hmode(n);if(hm==='hide')continue;
+        const t0=n.t0+k*len;if(t0>top)continue;
+        noteBar(Object.assign({},n,{t0,t1:Math.min(n.t1,loop.b)+k*len}),col(n),(hm==='mute'?0.38:0.92)*lwV,false,false);}
+    }
   }
   if(repAll&&!(loopOn&&loop)&&!selMode&&song.notes.length&&mode!=='practice'&&mode!=='follow'){
     const E=repEnd();
@@ -2315,7 +2332,10 @@ cv.addEventListener('pointerdown',e=>{
   if(loop&&L.hit&&!selMode){
     const hit=h=>h&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h;
     if(L.hit.clr&&Math.hypot(x-L.hit.clr.x,y-L.hit.clr.y)<=L.hit.clr.r){clearLoop();return;}
-    for(const k of ['a','b'])if(hit(L.hit[k])){const nw=performance.now();const nw0=nw;lastMk={k,t:nw};dragH={k};cv.setPointerCapture(e.pointerId);return;}
+    for(const k of ['a','b'])if(hit(L.hit[k])){const nw=performance.now();const nw0=nw;
+      if(lastMk&&nw-lastMk.t<450){lastMk=null;loopWrap=!loopWrap;try{localStorage.setItem('pianonoten.loopwrap',loopWrap?'1':'0');}catch(_){}
+        toast(loopWrap?'De rol laat het stuk steeds opnieuw vallen':'Originele rol: het stuk daarna valt gewoon verder',false,3500);draw();return;}
+      lastMk={k,t:nw};dragH={k};cv.setPointerCapture(e.pointerId);return;}
   }
   if(selMode&&x<60){const bs=barSecs()||2,t=view.head+(L.rollH-y)/L.pps,k=Math.floor(t/bs);
     if(k>=0&&Math.abs(y-(L.rollH-((k+.5)*bs-view.head)*L.pps))<=20){barTap(k);return;}}
@@ -2448,7 +2468,8 @@ renderPresets();applyTheme();
    {el:['toStart','play','repBtn'],t:'Afspelen en doorlopend spelen',x:'Start of pauzeer het nummer. Ga terug naar het begin of speel het hele nummer doorlopend op repeat.'},
    {el:['speedBtn'],t:'Tempo',x:'Tik op het tempo om dit aan te passen. Zo kan je op je eigen tempo een moeilijk stuk rustig instuderen.'},
    {el:['chipL','chipR'],rect:'roll',demo:'hands',t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Kijk maar: de noten van die hand verdwijnen en komen terug op de rol. Zo oefen je elke hand apart.'},
-   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Sleep het begin- en eindpunt, wissen doe je met het kruisje.'},
+   {el:['loopBtn'],rect:'roll',demo:'loopwrap',t:'Rol laat het stuk herhalen',x:'Staat herhalen aan? Tik dan twee keer op Begin of Einde. De rol laat het gekozen stuk dan steeds opnieuw vallen, zodat je ziet wat je speelt. Nog een dubbele tik zet de gewone rol terug.'},
+   {el:['loopBtn'],rect:'roll',demo:'loop',t:'Stuk herhalen (selectie)',x:'Kies een stukje op de rol en laat het blijven herhalen. Sleep het begin- en eindpunt, wissen doe je met het kruisje. Tik twee keer op Begin of Einde om de rol het stuk steeds opnieuw te laten vallen.'},
    {el:['metBtn'],rect:'all',demo:'pulse',t:'Metronoom',x:'Zet hier de metronoom, het aftellen of de visuele metronoom aan of uit. Liever enkel een visuele metronoom? Zet dan hier het volume van de metronoom op stil.'},
    {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel, en draai aan de knoppen voor het karakter van de klank.'},
    {el:['pracBtn'],t:'Meespelen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm. Bij de microfoon kun je gevoeligheid en kalibratie instellen, en “Enkele noten” voorkomt valse toetsen.'},
@@ -2478,7 +2499,7 @@ renderPresets();applyTheme();
     const m=(s.el&&s.rect)?rectFor({el:s.el}):r,x=(s.el&&s.rect)?rectFor({rect:s.rect}):null;
     return x?{r,l:m.l,t:m.t,w:m.r-m.l,h:m.b-m.t,l2:x.l,t2:x.t,w2:x.r-x.l,h2:x.b-x.t}:{r,l:m.l,t:m.t,w:m.r-m.l,h:m.b-m.t,l2:(m.l+m.r)/2,t2:(m.t+m.b)/2,w2:0,h2:0};}
   function cardTarget(sp,ch,st){const cd=root.querySelector('.tcard'),cw=cd.offsetWidth,vw=innerWidth,vh=innerHeight,r=sp.r;let x,y;
-    if(st&&['pinch','kbpinch','kb3d','loop','scrub','scroll','hands','pulse','beam'].includes(st.demo)){const wide=vw>=700;x=wide?(st.demo==='beam'?14:vw-cw-14):(vw-cw)/2;y=wide?(vh-ch)/2:(['beam','kb3d','kbpinch'].includes(st.demo)?Math.max(12,$('uiTop').getBoundingClientRect().bottom+8):vh-ch-12);}
+    if(st&&['pinch','kbpinch','kb3d','loop','loopwrap','scrub','scroll','hands','pulse','beam'].includes(st.demo)){const wide=vw>=700;x=wide?(st.demo==='beam'?14:vw-cw-14):(vw-cw)/2;y=wide?(vh-ch)/2:(['beam','kb3d','kbpinch'].includes(st.demo)?Math.max(12,$('uiTop').getBoundingClientRect().bottom+8):vh-ch-12);}
     else if(!r){x=(vw-cw)/2;y=(vh-ch)/2;}
     else{x=(r.l+r.r)/2-cw/2;
       if(r.b-r.t>vh*0.45)y=(r.t+r.b)/2-ch/2;
@@ -2522,6 +2543,10 @@ renderPresets();applyTheme();
       if(c<3500)zin=e(c/3500);else if(c<7500){zin=1;p=Math.sin((c-3500)/4000*Math.PI*2);}else if(c<10500)zin=1-e((c-7500)/3000);
       const w0=autoKv.wb-autoKv.wa,w=Math.max(7,w0*(1-0.6*zin)),mid=(autoKv.wa+autoKv.wb)/2+(w0-w)/2*0.9*p;clampKv(mid-w/2,w);
       const B=rollBox(),cx=B.x+p*B.cv.width*0.12,cy=B.cv.top+B.rh+L.kbH*0.45,d=50+190*zin;handAt(cx-d/2,cy,1);hand2At(cx+d/2,cy,1);});}
+    else if(kind==='loopwrap'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp,loopWrap};selMode=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;loopWrap=sv.loopWrap;try{updateLoopUI();}catch(e){}};},t=>{
+      const c=t%8400,B=rollBox(),a=snapT(view.head+view.span*0.12),bu=unitSecs(),bEnd=Math.max(a+bu,snapT(a+view.span*0.36)),yOf=tt=>B.cv.top+B.rh-(tt-view.head)*L.pps;
+      selTmp=null;loop={a,b:bEnd};loopOn=true;loopWrap=c>=2700&&c<6900;
+      const tap=(c>=1900&&c<2800)||(c>=6100&&c<7000);if(tap)handAt(B.x+45,yOf(bEnd)-17,((c%450)<200)?1:0.55);else if(hand)hand.style.opacity=0;});}
     else if(kind==='loop'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp};loop=null;loopOn=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;try{updateLoopUI();}catch(e){}};},t=>{
       const c=t%6200,B=rollBox(),a=snapT(view.head+view.span*0.25),len=view.span*0.38,pps=L.pps,yOf=tt=>B.cv.top+B.rh-(tt-view.head)*pps;
       const bu=unitSecs(),bEnd=Math.max(a+bu,snapT(a+len));
@@ -2549,7 +2574,7 @@ renderPresets();applyTheme();
   function tapTarget(){const st=steps[i];if(!st||!st.el)return null;for(const id of st.el){const e=$(id);if(e){const r=e.getBoundingClientRect();if(r.width&&r.height)return e;}}return null;}
   function tapHand(el,keep){if(!el)return;const f=()=>{if(!root)return;const r=el.getBoundingClientRect();handAt(r.left+r.width/2+6,r.top+r.height*0.6,1);setTimeout(()=>{if(root&&hand)hand.style.transform=hand.style.transform.replace(/,\s*([\d.-]+)px,\s*0px\)/,(m,y)=>','+(+y+7)+'px,0px)');},450);};f();const t=setInterval(f,1400);const old=demoUndo;demoUndo=()=>{clearInterval(t);if(old)old();};}
   function demo(kind){stopDemo();window.__demoBeam=null;try{draw();}catch(e){}
-    if(['pinch','kbpinch','kb3d','loop','scrub','scroll','hands'].includes(kind)){demoAnim(kind);return;}
+    if(['pinch','kbpinch','kb3d','loop','loopwrap','scrub','scroll','hands'].includes(kind)){demoAnim(kind);return;}
     if(kind==='pulse'){let n=0;const f=()=>{glowAt(0,n%4===0,true);n++;};f();demoT=setInterval(f,700);}
     else if(kind==='beam'){const ks=[60,64,67,72,67,64];let n=0;const f=()=>{window.__demoBeam=(n%3===2)?null:ks[n%ks.length];n++;try{draw();}catch(e){}};f();demoT=setInterval(f,650);}}
   function fill(){
