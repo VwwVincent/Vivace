@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 170</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 172</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2553,7 +2553,15 @@ renderPresets();applyTheme();
       if(c<3500)zin=e(c/3500);else if(c<7500){zin=1;p=Math.sin((c-3500)/4000*Math.PI*2);}else if(c<10500)zin=1-e((c-7500)/3000);
       const w0=autoKv.wb-autoKv.wa,w=Math.max(7,w0*(1-0.6*zin)),mid=(autoKv.wa+autoKv.wb)/2+(w0-w)/2*0.9*p;clampKv(mid-w/2,w);
       const B=rollBox(),cx=B.x+p*B.cv.width*0.12,cy=B.cv.top+B.rh+L.kbH*0.45,d=50+190*zin;handAt(cx-d/2,cy,1);hand2At(cx+d/2,cy,1);});}
-    else if(kind==='loopwrap'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp,loopWrap};selMode=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;loopWrap=sv.loopWrap;try{updateLoopUI();}catch(e){}if(hand)hand.style.opacity=0;};},t=>{
+    else if(kind==='loopwrap'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp,loopWrap,notes:song.notes,dur:song.dur};selMode=false;selTmp=null;
+      // druk, afwisselend stuk op de rol, zodat je het verschil tussen de twee rollen goed ziet
+      const h0=Math.max(0,view.head),T=h0+view.span*4,N=[];
+      for(let i=0;h0+i*0.25<T;i++){const t0=h0+i*0.25,r=Math.sin(i*2.399)*0.5+0.5,q=Math.sin(i*1.131+1)*0.5+0.5;
+        N.push({p:62+Math.floor(r*13),t0,t1:t0+0.2,h:'R'});
+        if(i%2===0)N.push({p:50+Math.floor(q*9),t0,t1:t0+0.45,h:'L'});
+        if(i%4===1)N.push({p:70+Math.floor(q*8),t0,t1:t0+0.2,h:'R'});}
+      N.sort((a,b)=>a.t0-b.t0);song.notes=N;song.dur=Math.max(song.dur||0,T+1);
+      return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;loopWrap=sv.loopWrap;song.notes=sv.notes;song.dur=sv.dur;try{updateLoopUI();}catch(e){}if(hand)hand.style.opacity=0;};},t=>{
       const c=t%9000,B=rollBox(),a=snapT(view.head+view.span*0.12),bu=unitSecs(),bEnd=Math.max(a+bu,snapT(a+view.span*0.36)),yOf=tt=>B.cv.top+B.rh-(tt-view.head)*L.pps;
       selTmp=null;loop={a,b:bEnd};loopOn=true;loopWrap=c>=1500&&c<5400;
       // het handje gaat eerst zichtbaar naar de knop, tikt dan twee keer
@@ -2564,13 +2572,19 @@ renderPresets();applyTheme();
         if(d>=1200&&d<1400)o=Math.min(o,0.5);
         handAt(x,y,o);return true;};
       if(!run(300)&&!run(4100)&&hand)hand.style.opacity=0;});}
-    else if(kind==='loop'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp};loop=null;loopOn=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;try{updateLoopUI();}catch(e){}};},t=>{
-      const c=t%6200,B=rollBox(),a=snapT(view.head+view.span*0.25),len=view.span*0.38,pps=L.pps,yOf=tt=>B.cv.top+B.rh-(tt-view.head)*pps;
-      const bu=unitSecs(),bEnd=Math.max(a+bu,snapT(a+len));
+    else if(kind==='loop'){let sv;runRaf(()=>{sv={loop,loopOn,selMode,selTmp};loop=null;loopOn=false;selTmp=null;return()=>{loop=sv.loop;loopOn=sv.loopOn;selMode=sv.selMode;selTmp=sv.selTmp;try{updateLoopUI();}catch(e){}if(hand)hand.style.opacity=0;};},t=>{
+      const c=t%8200,B=rollBox(),a=snapT(view.head+view.span*0.25),len=view.span*0.38,pps=L.pps,yOf=tt=>B.cv.top+B.rh-(tt-view.head)*pps;
+      const bu=unitSecs(),bEnd=Math.max(a+bu,snapT(a+len)),ez=u=>u<0?0:u>1?1:u*u*(3-2*u);
+      let cy=24;try{cy=Math.max(24,$('uiTop').getBoundingClientRect().bottom-B.cv.top+22);}catch(_){}
+      const xx=B.cv.left+L.W-30,xy=B.cv.top+cy;
       if(c<2000){const p=ease(c/2000),e=a+p*len;selTmp={a,b:e,from:a};loop=null;loopOn=false;handAt(B.x,yOf(e),1);}
       else if(c<4200){selTmp=null;loop={a,b:bEnd};loopOn=true;handAt(B.x,yOf(bEnd),c<2400?1:0);}
-      else if(c<4800){selTmp=null;loop={a,b:bEnd};loopOn=true;}
-      else{selTmp=null;loop=null;loopOn=false;handAt(B.x,yOf(a),0);}});}
+      else if(c<6400){selTmp=null;loop={a,b:bEnd};loopOn=true;
+        // het handje gaat naar het kruisje rechtsboven en wist het stuk
+        const m=ez((c-4200)/1100),x=B.x+(xx-B.x)*m,y=yOf(bEnd)+(xy-yOf(bEnd))*m;
+        handAt(x,y,c<4300?(c-4200)/100:((c>=5500&&c<5650)?0.5:1));
+        if(c>=5600){loop=null;loopOn=false;}}
+      else{selTmp=null;loop=null;loopOn=false;if(c<6800)handAt(xx,xy,Math.max(0,1-(c-6400)/400));else if(hand)hand.style.opacity=0;}});}
     else if(kind==='hands'){const seq=[['on','on'],['mute','on'],['hide','on'],['on','on'],['on','mute'],['on','hide']];let sv;
       runRaf(()=>{sv={L:handMode.L,R:handMode.R};return()=>{handMode.L=sv.L;handMode.R=sv.R;try{syncChips();draw();}catch(e){}if(hand)hand.style.opacity=0;};},t=>{
         const T=1800,n=seq.length,k=Math.floor(t/T)%n,ph=(t%T)/T,st=seq[k],pv=seq[(k+n-1)%n];
