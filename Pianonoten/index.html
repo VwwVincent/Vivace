@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 156</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 157</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1097,22 +1097,22 @@ function autoKbTick(){
   let lo=1e9,hi=-1e9;
   for(const n of song.notes){if(n.t0>t1)break;if(n.t1<t0||hmode(n)==='hide')continue;
     const w=wIdx(n.p),b=BLACK.includes((((n.p-12)%12)+12)%12);if(w<lo)lo=w;const h=w+(b?2:1);if(h>hi)hi=h;}
-  const F=kbFull(),fitW=w=>Math.max(15,Math.min(F.b-F.a,w));
+  const F=kbFull(),fitW=w=>Math.max(24,Math.min(F.b-F.a,w));
   const mk=(a,b)=>{const w=fitW(b-a+3),c=(a+b)/2;let wa=c-w/2;wa=Math.max(F.a,Math.min(F.b-w,wa));return{wa,wb:wa+w};};
   if(!akT)akT={wa:kv.wa,wb:kv.wb};
   if(hi>lo){
     const cand=mk(lo,hi),cw=akT.wb-akT.wa;
     const covers=lo>=akT.wa+0.4&&hi<=akT.wb-0.4;
-    const tooWide=cw>(hi-lo+3)*1.5+4;
+    const tooWide=cw>(hi-lo+3)*1.7+8;
     if(!covers){if(now-akLast>800||!akLast){const ex=mk(lo-1,hi+1);akT=ex;akLast=now;akWide=0;}}
-    else if(tooWide){if(!akWide)akWide=now;if(now-akWide>2000&&now-akLast>4000){akT=cand;akLast=now;akWide=0;}}
+    else if(tooWide){if(!akWide)akWide=now;if(now-akWide>6000&&now-akLast>9000){akT=cand;akLast=now;akWide=0;}}
     else akWide=0;
   }
   // veer-demper: midden en breedte bewegen samen, met vloeiende start en uitloop
   let busy=false;
   const tc=(akT.wa+akT.wb)/2,tw=akT.wb-akT.wa;
   if(!akS||!akLastKv||Math.abs(kv.wa-akLastKv.wa)>1e-6||Math.abs(kv.wb-akLastKv.wb)>1e-6)akS={c:(kv.wa+kv.wb)/2,w:kv.wb-kv.wa,vc:0,vw:0};
-  {const om=2.1,hh=dt/2000;
+  {const om=1.8,hh=dt/2000;
    for(let i=0;i<2;i++){akS.vc+=(om*om*(tc-akS.c)-2*om*akS.vc)*hh;akS.c+=akS.vc*hh;akS.vw+=(om*om*(tw-akS.w)-2*om*akS.vw)*hh;akS.w+=akS.vw*hh;}}
   const still=Math.abs(tc-akS.c)<0.01&&Math.abs(tw-akS.w)<0.01&&Math.abs(akS.vc)<0.01&&Math.abs(akS.vw)<0.01;
   if(still){akS.c=tc;akS.w=tw;akS.vc=akS.vw=0;}else busy=true;
