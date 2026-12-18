@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 155</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 156</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1088,7 +1088,7 @@ function rgbOf(c){if(_rc[c])return _rc[c];_rcx.clearRect(0,0,1,1);_rcx.fillStyle
 let beamOn=true;try{beamOn=localStorage.getItem('pianonoten.beam')!=='0';}catch(e){}
 let _reC=null;function repEnd(){const a=song.notes;if(_reC&&_reC.a===a&&_reC.n===a.length)return _reC.e;let e=0;for(const n of a)if(n.t1>e)e=n.t1;_reC={a,n:a.length,e};return e;}
 let kbAuto=false;try{kbAuto=localStorage.getItem('pianonoten.kbauto')==='1';}catch(e){}
-let akT=null,akLast=0,akWide=0,akTick=0,akRaf=0;
+let akS=null,akLastKv=null,akT=null,akLast=0,akWide=0,akTick=0,akRaf=0;
 function kbAutoOff(){if(!kbAuto)return;kbAuto=false;akT=null;try{localStorage.setItem('pianonoten.kbauto','0');}catch(_){}const c=$('kbAuto');if(c)c.checked=false;}
 function autoKbTick(){
   if(!kbAuto||!song.notes.length)return;
@@ -1108,9 +1108,15 @@ function autoKbTick(){
     else if(tooWide){if(!akWide)akWide=now;if(now-akWide>2000&&now-akLast>4000){akT=cand;akLast=now;akWide=0;}}
     else akWide=0;
   }
-  const k=1-Math.exp(-dt/950);let busy=false;
-  const na=kv.wa+(akT.wa-kv.wa)*k,nb=kv.wb+(akT.wb-kv.wb)*k;
-  if(Math.abs(akT.wa-kv.wa)>0.02||Math.abs(akT.wb-kv.wb)>0.02){kv={wa:na,wb:nb};busy=true;}else if(kv.wa!==akT.wa||kv.wb!==akT.wb)kv={wa:akT.wa,wb:akT.wb};
+  // veer-demper: midden en breedte bewegen samen, met vloeiende start en uitloop
+  let busy=false;
+  const tc=(akT.wa+akT.wb)/2,tw=akT.wb-akT.wa;
+  if(!akS||!akLastKv||Math.abs(kv.wa-akLastKv.wa)>1e-6||Math.abs(kv.wb-akLastKv.wb)>1e-6)akS={c:(kv.wa+kv.wb)/2,w:kv.wb-kv.wa,vc:0,vw:0};
+  {const om=2.1,hh=dt/2000;
+   for(let i=0;i<2;i++){akS.vc+=(om*om*(tc-akS.c)-2*om*akS.vc)*hh;akS.c+=akS.vc*hh;akS.vw+=(om*om*(tw-akS.w)-2*om*akS.vw)*hh;akS.w+=akS.vw*hh;}}
+  const still=Math.abs(tc-akS.c)<0.01&&Math.abs(tw-akS.w)<0.01&&Math.abs(akS.vc)<0.01&&Math.abs(akS.vw)<0.01;
+  if(still){akS.c=tc;akS.w=tw;akS.vc=akS.vw=0;}else busy=true;
+  {const w2=Math.min(akS.w,F.b-F.a),c2=Math.max(F.a+w2/2,Math.min(F.b-w2/2,akS.c));kv={wa:c2-w2/2,wb:c2+w2/2};}akLastKv={wa:kv.wa,wb:kv.wb};
   if(busy&&!akRaf)akRaf=requestAnimationFrame(()=>{akRaf=0;draw();});
 }
 window.__ak=()=>({on:kbAuto,t:akT});
