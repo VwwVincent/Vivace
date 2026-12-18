@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 168</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 169</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1247,39 +1247,6 @@ function draw(){
     if(Y(lr.b)>=0&&Y(lr.b)<=rollH)g.fillRect(0,Y(lr.b)-1,W,3);
   }
   L.hit={};
-  const pill=(x,y,w,h,txt,fill,ink,stroke)=>{
-    g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,h/2);else g.rect(x,y,w,h);
-    g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke();}
-    g.fillStyle=ink;g.font='600 12px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x+w/2,y+h/2+0.5);g.textAlign='left';g.textBaseline='bottom';
-  };
-  if(selMode){
-    const bs=barSecs()||2;
-    for(let k=Math.max(0,Math.floor((view.head-0.01)/bs));k*bs<=view.head+view.span+bs;k++){
-      const y=Y((k+0.5)*bs);if(y<-20||y>rollH+20)continue;
-      const on=selTap!=null&&k===selTap;
-      pill(8,y-14,44,28,String(k+1),on?C.accent:C.surface,on?C['accent-ink']:C.ink,C.accent);
-    }
-  }else if(loop&&!selTmp){
-    const hot=loopOn?1:.45;g.globalAlpha=hot;
-    const ya=Y(loop.a),yb=Y(loop.b);
-    const rchip=(x,y)=>{ // ronde herhaal-knop in de bubbel: hol = gewone rol, gevuld = rol herhaalt het stuk
-      const cx=x+77,cy=y+14,on=lwV;g.save();g.globalAlpha=hot;
-      g.beginPath();g.arc(cx,cy,10.5,0,7);g.fillStyle=C['accent-ink'];g.fill();
-      g.globalAlpha=hot*on;g.fillStyle=C.accent;g.fill();g.fillStyle='#fff';g.globalAlpha=hot*on*0.5;g.fill();
-      g.globalAlpha=hot;g.lineWidth=1.5;g.strokeStyle=C['accent-ink'];g.stroke();
-      g.fillStyle=on>0.5?C['accent-ink']:C.accent;g.font='700 14px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('↻',cx,cy+0.5);g.restore();g.textAlign='left';g.textBaseline='bottom';};
-    if(ya>=0&&ya<=rollH+30){pill(8,ya+3,94,28,'',C.accent,C['accent-ink']);g.globalAlpha=hot;g.fillStyle=C['accent-ink'];g.font='600 12px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Begin',8+34,ya+3+14.5);g.globalAlpha=1;rchip(8,ya+3);L.hit.a={x:8,y:ya+3,w:94,h:28};}
-    if(yb>=-30&&yb<=rollH){pill(8,yb-31,94,28,'',C.accent,C['accent-ink']);g.globalAlpha=hot;g.fillStyle=C['accent-ink'];g.font='600 12px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Einde',8+34,yb-31+14.5);g.globalAlpha=1;rchip(8,yb-31);L.hit.b={x:8,y:yb-31,w:94,h:28};}
-    g.globalAlpha=1;
-    if(yb<rollH&&ya>0){
-      const cy=Math.min(rollH-26,Math.max(96,yb+30)),lab=(loopOn?'':'uit · ')+((loopWrap&&loopOn)?'↻ ':'')+loopLabel();
-      g.font='600 12px Inter, sans-serif';const tw=g.measureText(lab).width+22;
-      pill(W-60-tw,cy-14,tw,28,lab,C.surface,C.ink,C.accent);
-      g.beginPath();g.arc(W-30,cy,16,0,7);g.fillStyle=C.surface;g.fill();g.strokeStyle=C.accent;g.lineWidth=1.5;g.stroke();
-      g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(W-36,cy-6);g.lineTo(W-24,cy+6);g.moveTo(W-24,cy-6);g.lineTo(W-36,cy+6);g.stroke();
-      L.hit.clr={x:W-30,y:cy,r:20};L.hit.lab={x:W-60-tw,y:cy-14,w:tw,h:28};
-    }
-  }
   if(pl&&pl.cin&&view.head<pl.cin.b){
     const ci=pl.cin,yT=Y(ci.b),yB=Y(ci.a),bh=(yB-yT)/ci.n;
     g.fillStyle=C.accent;g.globalAlpha=0.1;g.fillRect(0,yT,W,yB-yT);g.globalAlpha=0.5;
@@ -1335,6 +1302,40 @@ function draw(){
       const k=gm.X(r.p),y=Y(r.t),c=r.ok?C.ok:C.bad;
       g.fillStyle=c;g.fillRect(k.x+3,y-7,k.w-6,7);
       if(!r.ok&&r.expected!=null&&r.expected!==r.p){g.font='600 11px Inter, sans-serif';g.textBaseline='bottom';g.fillStyle=C.bad;const ek=gm.X(r.expected);g.fillText('moest '+nm(r.expected),Math.min(W-70,ek.x),y-9);}
+    }
+  }
+  // Begin/Einde-knoppen bovenop de noten
+  const pill=(x,y,w,h,txt,fill,ink,stroke)=>{
+    g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,h/2);else g.rect(x,y,w,h);
+    g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke();}
+    g.fillStyle=ink;g.font='600 12px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x+w/2,y+h/2+0.5);g.textAlign='left';g.textBaseline='bottom';
+  };
+  if(selMode){
+    const bs=barSecs()||2;
+    for(let k=Math.max(0,Math.floor((view.head-0.01)/bs));k*bs<=view.head+view.span+bs;k++){
+      const y=Y((k+0.5)*bs);if(y<-20||y>rollH+20)continue;
+      const on=selTap!=null&&k===selTap;
+      pill(8,y-14,44,28,String(k+1),on?C.accent:C.surface,on?C['accent-ink']:C.ink,C.accent);
+    }
+  }else if(loop&&!selTmp){
+    const hot=loopOn?1:.45;g.globalAlpha=hot;
+    const ya=Y(loop.a),yb=Y(loop.b);
+    const rchip=(x,y)=>{ // ronde herhaal-knop in de bubbel: hol = gewone rol, gevuld = rol herhaalt het stuk
+      const cx=x+77,cy=y+14,on=lwV;g.save();g.globalAlpha=hot;
+      g.beginPath();g.arc(cx,cy,10.5,0,7);g.fillStyle=C['accent-ink'];g.fill();
+      g.globalAlpha=hot*on;g.fillStyle=C.accent;g.fill();g.fillStyle='#fff';g.globalAlpha=hot*on*0.5;g.fill();
+      g.globalAlpha=hot;g.lineWidth=1.5;g.strokeStyle=C['accent-ink'];g.stroke();
+      g.fillStyle=on>0.5?C['accent-ink']:C.accent;g.font='700 14px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('↻',cx,cy+0.5);g.restore();g.textAlign='left';g.textBaseline='bottom';};
+    if(ya>=0&&ya<=rollH+30){pill(8,ya+3,94,28,'',C.accent,C['accent-ink']);g.globalAlpha=hot;g.fillStyle=C['accent-ink'];g.font='600 12px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Begin',8+34,ya+3+14.5);g.globalAlpha=1;rchip(8,ya+3);L.hit.a={x:8,y:ya+3,w:94,h:28};}
+    if(yb>=-30&&yb<=rollH){pill(8,yb-31,94,28,'',C.accent,C['accent-ink']);g.globalAlpha=hot;g.fillStyle=C['accent-ink'];g.font='600 12px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Einde',8+34,yb-31+14.5);g.globalAlpha=1;rchip(8,yb-31);L.hit.b={x:8,y:yb-31,w:94,h:28};}
+    g.globalAlpha=1;
+    if(yb<rollH&&ya>0){
+      const cy=Math.min(rollH-26,Math.max(96,yb+30)),lab=(loopOn?'':'uit · ')+((loopWrap&&loopOn)?'↻ ':'')+loopLabel();
+      g.font='600 12px Inter, sans-serif';const tw=g.measureText(lab).width+22;
+      pill(W-60-tw,cy-14,tw,28,lab,C.surface,C.ink,C.accent);
+      g.beginPath();g.arc(W-30,cy,16,0,7);g.fillStyle=C.surface;g.fill();g.strokeStyle=C.accent;g.lineWidth=1.5;g.stroke();
+      g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(W-36,cy-6);g.lineTo(W-24,cy+6);g.moveTo(W-24,cy-6);g.lineTo(W-36,cy+6);g.stroke();
+      L.hit.clr={x:W-30,y:cy,r:20};L.hit.lab={x:W-60-tw,y:cy-14,w:tw,h:28};
     }
   }
   // lichtgloed omhoog uit elke noot die nu klinkt, even breed als de noot (vloeiende verlopen, geen streepjes)
