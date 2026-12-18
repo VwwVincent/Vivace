@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 159</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 160</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1090,7 +1090,7 @@ let _reC=null;function repEnd(){const a=song.notes;if(_reC&&_reC.a===a&&_reC.n==
 let kbAuto=false;try{kbAuto=localStorage.getItem('pianonoten.kbauto')==='1';}catch(e){}
 let akS=null,akLastKv=null,akT=null,akLast=0,akWide=0,akTick=0,akRaf=0;
 function kbAutoOff(){if(!kbAuto)return;kbAuto=false;akT=null;try{localStorage.setItem('pianonoten.kbauto','0');}catch(_){}const c=$('kbAuto');if(c)c.checked=false;}
-let akPlan=null,akKey='',akLoopKey='',akLoopR=null;
+let akPlan=null,akKey='',akLoopKey='',akLoopR=null,akBlk=null,akBlkT=0;
 function akBuild(LA){
   const N=song.notes,dS=0.25;let dur=song.dur||0;for(const n of N)if(n.t1>dur)dur=n.t1;
   const n=Math.ceil(dur/dS)+3,lo=new Float32Array(n).fill(1e9),hi=new Float32Array(n).fill(-1e9);
@@ -1113,7 +1113,7 @@ function autoKbTick(){
   if(!kbAuto||!song.notes.length)return;
   const now=performance.now(),dt=Math.min(100,akTick?now-akTick:16);akTick=now;
   const LA=Math.max(4.5,view.span*1.1),key=song.notes.length+'|'+song.dur+'|'+hmode({h:'L'})+hmode({h:'R'})+'|'+Math.round(LA);
-  if(key!==akKey){akKey=key;akPlan=akBuild(LA);}
+  if(key!==akKey){akKey=key;akPlan=akBuild(LA);akBlk=null;}
   const F=kbFull(),fitW=w=>Math.max(24,Math.min(F.b-F.a,w));
   const mk=(a,b)=>{const w=fitW(b-a+3),c=(a+b)/2;let wa=c-w/2;wa=Math.max(F.a,Math.min(F.b-w,wa));return{wa,wb:wa+w};};
   if(!akT)akT={wa:kv.wa,wb:kv.wb};
@@ -1125,12 +1125,21 @@ function autoKbTick(){
       akLoopR=h>l?mk(l,h):null;}
     if(akLoopR)akT=akLoopR;else akLoopKey='';
   }else if(akPlan){akLoopKey='';const P=akPlan,x=Math.max(0,Math.min(P.n-1.001,view.head/P.dS)),i=Math.floor(x),f=x-i;
-    akT=mk(P.lo[i]+(P.lo[i+1]-P.lo[i])*f,P.hi[i]+(P.hi[i+1]-P.hi[i])*f);}
+    const D=mk(P.lo[i]+(P.lo[i+1]-P.lo[i])*f,P.hi[i]+(P.hi[i+1]-P.hi[i])*f),nowS=performance.now();
+    // in blokken: het klavier blijft op een vast blok staan en springt (zacht) pas als het echt nodig is
+    const dw=D.wb-D.wa,C0=akBlk;
+    const fits=C0&&D.wa>=C0.wa-0.5&&D.wb<=C0.wb+0.5;
+    const tooWide=C0&&(C0.wb-C0.wa)>dw*1.6+6;
+    if(!C0||!fits||(tooWide&&nowS-akBlkT>9000)){
+      const w=Math.min(F.b-F.a,Math.ceil(dw/8)*8),c=(D.wa+D.wb)/2;let wa=Math.round((c-w/2)/4)*4;
+      wa=Math.floor(Math.min(wa,D.wa)/4)*4;if(wa+w<D.wb)wa=Math.ceil((D.wb-w)/4)*4;wa=Math.max(F.a,Math.min(F.b-w,wa));
+      akBlk={wa,wb:wa+w};akBlkT=nowS;}
+    akT=akBlk;}
   // veer-demper: midden en breedte bewegen samen, met vloeiende start en uitloop
   let busy=false;
   const tc=(akT.wa+akT.wb)/2,tw=akT.wb-akT.wa;
   if(!akS||!akLastKv||Math.abs(kv.wa-akLastKv.wa)>1e-6||Math.abs(kv.wb-akLastKv.wb)>1e-6)akS={c:(kv.wa+kv.wb)/2,w:kv.wb-kv.wa,vc:0,vw:0};
-  {const om=2.6,hh=dt/2000;
+  {const om=2.0,hh=dt/2000;
    for(let i=0;i<2;i++){akS.vc+=(om*om*(tc-akS.c)-2*om*akS.vc)*hh;akS.c+=akS.vc*hh;akS.vw+=(om*om*(tw-akS.w)-2*om*akS.vw)*hh;akS.w+=akS.vw*hh;}}
   const still=Math.abs(tc-akS.c)<0.01&&Math.abs(tw-akS.w)<0.01&&Math.abs(akS.vc)<0.01&&Math.abs(akS.vw)<0.01;
   if(still){akS.c=tc;akS.w=tw;akS.vc=akS.vw=0;}else busy=true;
