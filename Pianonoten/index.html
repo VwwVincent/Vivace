@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 172</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 173</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1242,6 +1242,7 @@ function draw(){
   if(lr){
     const yb=Math.max(0,Y(lr.b)),ya=Math.min(rollH,Y(lr.a));
     if(ya>yb){g.fillStyle=C.accent;g.globalAlpha=selTmp?0.2:0.12;g.fillRect(0,yb,W,ya-yb);g.globalAlpha=1;}
+    if(!selTmp&&lwV>0.002&&yb>0){g.fillStyle=C.accent;g.globalAlpha=0.12*lwV;g.fillRect(0,0,W,yb);g.globalAlpha=1;} // de komende herhalingen krijgen dezelfde gloed
     g.fillStyle=C.accent;
     if(Y(lr.a)>=0&&Y(lr.a)<=rollH)g.fillRect(0,Y(lr.a)-1,W,3);
     if(Y(lr.b)>=0&&Y(lr.b)<=rollH)g.fillRect(0,Y(lr.b)-1,W,3);
@@ -1271,8 +1272,6 @@ function draw(){
     // rol herhaalt het gekozen stuk: na het einde valt het begin gewoon opnieuw
     const len=loop.b-loop.a,top=view.head+view.span+0.5;
     for(let k=1;loop.b+(k-1)*len<top&&k<60;k++){
-      const yl=Y(loop.b+(k-1)*len);
-      if(k>1&&yl>=-4&&yl<=rollH+4){g.fillStyle=C.accent;g.globalAlpha=.55*lwV;g.fillRect(0,yl-1,W,2);g.globalAlpha=1;}
       for(const n of song.notes){if(n.t0<loop.a-0.001)continue;if(n.t0>=loop.b-0.001)break;const hm=hmode(n);if(hm==='hide')continue;
         const t0=n.t0+k*len;if(t0>top)continue;
         noteBar(Object.assign({},n,{t0,t1:Math.min(n.t1,loop.b)+k*len}),col(n),(hm==='mute'?0.38:0.92)*lwV,false,false);}
