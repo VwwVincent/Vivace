@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 154</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 155</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1093,7 +1093,7 @@ function kbAutoOff(){if(!kbAuto)return;kbAuto=false;akT=null;try{localStorage.se
 function autoKbTick(){
   if(!kbAuto||!song.notes.length)return;
   const now=performance.now(),dt=Math.min(100,akTick?now-akTick:16);akTick=now;
-  const LA=Math.max(1.5,view.span*0.5),t0=view.head-0.3,t1=view.head+LA;
+  const LA=Math.max(4.5,view.span*1.1),t0=view.head-0.3,t1=view.head+LA;
   let lo=1e9,hi=-1e9;
   for(const n of song.notes){if(n.t0>t1)break;if(n.t1<t0||hmode(n)==='hide')continue;
     const w=wIdx(n.p),b=BLACK.includes((((n.p-12)%12)+12)%12);if(w<lo)lo=w;const h=w+(b?2:1);if(h>hi)hi=h;}
@@ -1104,11 +1104,11 @@ function autoKbTick(){
     const cand=mk(lo,hi),cw=akT.wb-akT.wa;
     const covers=lo>=akT.wa+0.4&&hi<=akT.wb-0.4;
     const tooWide=cw>(hi-lo+3)*1.5+4;
-    if(!covers){if(now-akLast>1200||!akLast){const ex=mk(lo-1,hi+1);akT=ex;akLast=now;akWide=0;}}
+    if(!covers){if(now-akLast>800||!akLast){const ex=mk(lo-1,hi+1);akT=ex;akLast=now;akWide=0;}}
     else if(tooWide){if(!akWide)akWide=now;if(now-akWide>2000&&now-akLast>4000){akT=cand;akLast=now;akWide=0;}}
     else akWide=0;
   }
-  const k=1-Math.exp(-dt/500);let busy=false;
+  const k=1-Math.exp(-dt/950);let busy=false;
   const na=kv.wa+(akT.wa-kv.wa)*k,nb=kv.wb+(akT.wb-kv.wb)*k;
   if(Math.abs(akT.wa-kv.wa)>0.02||Math.abs(akT.wb-kv.wb)>0.02){kv={wa:na,wb:nb};busy=true;}else if(kv.wa!==akT.wa||kv.wb!==akT.wb)kv={wa:akT.wa,wb:akT.wb};
   if(busy&&!akRaf)akRaf=requestAnimationFrame(()=>{akRaf=0;draw();});
