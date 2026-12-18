@@ -369,7 +369,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 173</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 174</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2822,18 +2822,23 @@ syncChips();
   sc.addEventListener('pointerdown',close);})();
 /* scherm aan laten */
 (function(){
-  const cb=$('keepAwake');let lock=null;
+  const cb=$('keepAwake');let lock=null,pend=false;const locks=new Set();
   cb.checked=true;
   async function acquire(){
-    if(lock&&lock.released)lock=null;
-    if(!cb.checked||document.hidden||lock||!navigator.wakeLock)return;
+    if(lock&&lock.released){locks.delete(lock);lock=null;}
+    if(!cb.checked||document.hidden||lock||pend||!navigator.wakeLock)return;
     if(released)return;
-    try{const l=await navigator.wakeLock.request('screen');if(released){try{l.release();}catch(_){}return;}lock=l;l.addEventListener('release',()=>{if(lock===l){lock=null;if(!released&&!document.hidden)setTimeout(acquire,300);}});}catch(e){}
+    pend=true;   // nooit twee aanvragen tegelijk: een vergeten tweede 'slot' hield het scherm eeuwig aan
+    try{const l=await navigator.wakeLock.request('screen');
+      if(released||!cb.checked){try{l.release();}catch(_){}return;}
+      locks.add(l);lock=l;
+      l.addEventListener('release',()=>{locks.delete(l);if(lock===l){lock=null;if(!released&&!document.hidden&&cb.checked)setTimeout(acquire,300);}});
+    }catch(e){}finally{pend=false;}
   }
-  function drop(){try{if(lock)lock.release();}catch(e){}lock=null;}
+  function drop(){for(const l of [...locks]){try{l.release();}catch(e){}}locks.clear();try{if(lock)lock.release();}catch(e){}lock=null;}
   // na 10 min zonder tik of gespeelde noot: waarschuwing (30 s), daarna scherm vrijgeven
   const W=$('idleW'),WS=$('idleS');let idle=performance.now(),released=false;
-  function act(){idle=performance.now();if(!W.hidden)W.hidden=true;if(released){released=false;acquire();}}
+  function act(){idle=performance.now();if(!W.hidden)W.hidden=true;if(released){released=false;acquire();try{if(window.__keep)window.__keep.play().catch(()=>{});}catch(e){}try{if(typeof ac!=='undefined'&&ac&&ac.state==='suspended')ac.resume();}catch(e){}}}
   window.__act=act;window.__idleMs=(ms)=>{idle=performance.now()-ms;};
   ['pointerdown','pointerup','pointermove','keydown','touchstart','touchmove','touchend','click','wheel'].forEach(ev=>addEventListener(ev,e=>{
     // alleen echte aanrakingen tellen: geen scripts, geen zwevende pointer zonder aanraking
@@ -2843,7 +2848,7 @@ syncChips();
   setInterval(()=>{
     if(!cb.checked||released||document.hidden)return;
     const d=performance.now()-idle;
-    if(d>=600000){W.hidden=true;released=true;drop();try{if(typeof stopAll==='function'&&mode!=='idle')stopAll();}catch(e){}toast('Scherm mag nu uitgaan. Tik om verder te gaan.',false,6000);}
+    if(d>=600000){W.hidden=true;released=true;drop();try{if(window.__keep)window.__keep.pause();}catch(e){}try{if(typeof ac!=='undefined'&&ac&&ac.state==='running')ac.suspend();}catch(e){}try{if(typeof stopAll==='function'&&mode!=='idle')stopAll();}catch(e){}toast('Scherm mag nu uitgaan. Tik om verder te gaan.',false,6000);}
     else if(d>=570000){W.hidden=false;WS.textContent='Anders mag het scherm zo uitgaan.';}
   },1000);
   cb.addEventListener('change',()=>{try{localStorage.setItem('pianonoten.awake',cb.checked?'1':'0');}catch(e){}cb.checked?acquire():drop();});
